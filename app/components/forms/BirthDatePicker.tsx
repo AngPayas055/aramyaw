@@ -1,5 +1,5 @@
 "use client";
-
+import { Select } from "antd";
 type BirthDatePickerProps = {
   value: string;
   onChange: (value: string) => void;
@@ -15,9 +15,6 @@ const months = Array.from({ length: 12 }, (_, index) =>
     timeZone: "UTC",
   }).format(new Date(Date.UTC(2000, index, 1))),
 );
-
-const selectClassName =
-  "w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 disabled:opacity-60";
 
 function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
@@ -70,62 +67,58 @@ export default function BirthDatePicker({
     <fieldset disabled={disabled}>
       <legend className="mb-2">{label}</legend>
 
-      <div className="grid grid-cols-[1fr_1.4fr_1fr] gap-2">
-        <label className="flex min-w-0 flex-col gap-1 text-sm">
-          Year
-          <select
-            className={selectClassName}
-            value={year}
-            required={required}
-            onChange={(event) => updateDate(event.target.value, month, day)}
-          >
-            <option value="" disabled>YYYY</option>
-            {Array.from({ length: Number(maxYear) }, (_, index) => {
+      <div className="grid grid-cols-[1fr_1.5fr_1fr] gap-2">
+        <div className="flex min-w-0 flex-col gap-1 text-sm">
+          <span>Year</span>
+          <Select<string>
+            aria-label={`${label} year`}
+            aria-required={required}
+            className="w-full"
+            placeholder="YYYY"
+            value={year || undefined}
+            disabled={disabled}
+            showSearch={{ optionFilterProp: "label" }}
+            options={Array.from({ length: Number(maxYear) }, (_, index) => {
               const optionYear = String(Number(maxYear) - index).padStart(4, "0");
-
-              return (
-                <option key={optionYear} value={optionYear}>
-                  {optionYear}
-                </option>
-              );
+              return { label: optionYear, value: optionYear };
             })}
-          </select>
-        </label>
+            onChange={(nextYear) => updateDate(nextYear, month, day)}
+          />
+        </div>
 
-        <label className="flex min-w-0 flex-col gap-1 text-sm">
-          Month
-          <select
-            className={selectClassName}
-            value={month}
-            required={required}
-            onChange={(event) => updateDate(year, event.target.value, day)}
-          >
-            <option value="" disabled>Month</option>
-            {months.slice(0, monthCount).map((name, index) => (
-              <option key={name} value={twoDigits(index + 1)}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex min-w-0 flex-col gap-1 text-sm">
+          <span>Month</span>
+          <Select<string>
+            aria-label={`${label} month`}
+            aria-required={required}
+            className="w-full"
+            placeholder="Month"
+            value={month || undefined}
+            disabled={disabled}
+            options={months.slice(0, monthCount).map((name, index) => ({
+              label: name,
+              value: twoDigits(index + 1),
+            }))}
+            onChange={(nextMonth) => updateDate(year, nextMonth, day)}
+          />
+        </div>
 
-        <label className="flex min-w-0 flex-col gap-1 text-sm">
-          Day
-          <select
-            className={selectClassName}
-            value={day}
-            disabled={!year || !month}
-            required={required}
-            onChange={(event) => updateDate(year, month, event.target.value)}
-          >
-            <option value="" disabled>DD</option>
-            {Array.from({ length: dayCount }, (_, index) => (
-              <option key={index + 1} value={twoDigits(index + 1)}>
-                {index + 1}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex min-w-0 flex-col gap-1 text-sm">
+          <span>Day</span>
+          <Select<string>
+            aria-label={`${label} day`}
+            aria-required={required}
+            className="w-full"
+            placeholder="DD"
+            value={day || undefined}
+            disabled={disabled || !year || !month}
+            options={Array.from({ length: dayCount }, (_, index) => ({
+              label: String(index + 1),
+              value: twoDigits(index + 1),
+            }))}
+            onChange={(nextDay) => updateDate(year, month, nextDay)}
+          />
+        </div>
       </div>
     </fieldset>
   );
