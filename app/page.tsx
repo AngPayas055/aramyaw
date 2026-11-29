@@ -9,7 +9,6 @@ import Footer from "./components/Footer";
 import ContactSection from "./components/ContactSection";
 import JerseySection from "./components/JerseySection";
 import LeaguesSection from "./components/LeaguesSection";
-import ProofStrip from "./components/ProofStrip";
 
 type Destination = "/admin" | "/manager" | "/player/dashboard" | "home";
 
@@ -68,7 +67,6 @@ export default function Home() {
       <main>
         <Header />
         <Hero />
-        <ProofStrip />
         <LeaguesSection />
         <JerseySection />
         <ContactSection />

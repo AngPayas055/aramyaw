@@ -1,4 +1,8 @@
-export default function ProofStrip() {
+export default function ProofStrip({
+  divisionCount,
+}: {
+  divisionCount: number | null;
+}) {
   return (
     <section className="proof-strip" aria-label="Aramyaw highlights">
       <div>
@@ -7,8 +11,8 @@ export default function ProofStrip() {
       </div>
 
       <div>
-        <b>3</b>
-        <span>Age divisions</span>
+        <b>{divisionCount ?? "—"}</b>
+        <span>{divisionCount === 1 ? "Division" : "Divisions"}</span>
       </div>
 
       <div>

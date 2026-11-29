@@ -13,6 +13,7 @@ import { getDivisions } from "@/services/division.service";
 import type { Season } from "@/types/season";
 import type { Division } from "@/types/division";
 import Link from "next/link";
+import ProofStrip from "./ProofStrip";
 
 const seasonStatusLabels: Record<string, string> = {
   registration_open: "Registration Open",
@@ -126,113 +127,116 @@ export default function LeaguesSection() {
   }, []);
 
   return (
-    <section id="leagues" className="section leagues-section">
-      <div className="section-heading">
-        <div>
-          <p className="kicker">Play with your division</p>
+    <>
+      <ProofStrip divisionCount={loading || error ? null : divisions.length} />
+      <section id="leagues" className="section leagues-section">
+        <div className="section-heading">
+          <div>
+            <p className="kicker">Play with your division</p>
 
-          <h2>
-            League basketball
-            <br />
-            for every generation.
-          </h2>
-        </div>
-
-        <p>
-          Aramyaw organizes community tournaments throughout the year,
-          giving local players a place to compete, grow, and represent
-          their teams.
-        </p>
-      </div>
-
-      {loading && (
-        <div className="league-state">
-          <LoadingOutlined spin />
-          <p>Loading the current league...</p>
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="league-state league-state-error">
-          <p>{error}</p>
-        </div>
-      )}
-
-      {!loading && !error && !season && (
-        <div className="league-state">
-          <TeamOutlined />
-          <h3>No active season yet</h3>
-          <p>Please check again for upcoming Aramyaw tournaments.</p>
-        </div>
-      )}
-
-      {!loading && !error && season && (
-        <>
-          <div className="featured-season">
-            <div>
-              <span
-                className={`season-status season-status-${season.status}`}
-              >
-                {seasonStatusLabels[season.status] ?? season.status}
-              </span>
-
-              <h3>{season.name}</h3>
-
-              {season.description && <p>{season.description}</p>}
-            </div>
-
-            <div className="season-dates">
-              <CalendarOutlined />
-
-              <span>
-                {dayjs(season.startDate).format("MMM D, YYYY")}
-                {" — "}
-                {dayjs(season.endDate).format("MMM D, YYYY")}
-              </span>
-            </div>
+            <h2>
+              League basketball
+              <br />
+              for every generation.
+            </h2>
           </div>
 
-          {divisions.length > 0 ? (
-            <div className="division-grid">
-              {divisions.map((division, index) => (
-                <Link
-                  key={division._id}
-                  href={`/join-league?divisionId=${division._id}`}
-                  className="division-card-link"
-                  aria-label={`Join the ${division.name} division`}
+          <p>
+            Aramyaw organizes community tournaments throughout the year,
+            giving local players a place to compete, grow, and represent
+            their teams.
+          </p>
+        </div>
+
+        {loading && (
+          <div className="league-state">
+            <LoadingOutlined spin />
+            <p>Loading the current league...</p>
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="league-state league-state-error">
+            <p>{error}</p>
+          </div>
+        )}
+
+        {!loading && !error && !season && (
+          <div className="league-state">
+            <TeamOutlined />
+            <h3>No active season yet</h3>
+            <p>Please check again for upcoming Aramyaw tournaments.</p>
+          </div>
+        )}
+
+        {!loading && !error && season && (
+          <>
+            <div className="featured-season">
+              <div>
+                <span
+                  className={`season-status season-status-${season.status}`}
                 >
-                  <article
-                    className={`division-card ${
-                      index === 0 ? "featured" : ""
-                    }`}
+                  {seasonStatusLabels[season.status] ?? season.status}
+                </span>
+
+                <h3>{season.name}</h3>
+
+                {season.description && <p>{season.description}</p>}
+              </div>
+
+              <div className="season-dates">
+                <CalendarOutlined />
+
+                <span>
+                  {dayjs(season.startDate).format("MMM D, YYYY")}
+                  {" — "}
+                  {dayjs(season.endDate).format("MMM D, YYYY")}
+                </span>
+              </div>
+            </div>
+
+            {divisions.length > 0 ? (
+              <div className="division-grid">
+                {divisions.map((division, index) => (
+                  <Link
+                    key={division._id}
+                    href={`/join-league?divisionId=${division._id}`}
+                    className="division-card-link"
+                    aria-label={`Join the ${division.name} division`}
                   >
-                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <article
+                      className={`division-card ${
+                        index === 0 ? "featured" : ""
+                      }`}
+                    >
+                      <span>{String(index + 1).padStart(2, "0")}</span>
 
-                    <TeamOutlined />
+                      <TeamOutlined />
 
-                    <div>
-                      <h3>{division.name}</h3>
-                      <p>{getDivisionDescription(division)}</p>
+                      <div>
+                        <h3>{division.name}</h3>
+                        <p>{getDivisionDescription(division)}</p>
 
-                      <small>
-                        {division.minPlayers}–{division.maxPlayers} players per team
-                      </small>
-                    </div>
-                  </article>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="league-state">
-              <TeamOutlined />
-              <h3>Divisions coming soon</h3>
-              <p>
-                Divisions for {season.name} have not been announced yet.
-              </p>
-            </div>
-          )}
-        </>
-      )}
-    </section>
+                        <small>
+                          {division.minPlayers}–{division.maxPlayers} players per team
+                        </small>
+                      </div>
+                    </article>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="league-state">
+                <TeamOutlined />
+                <h3>Divisions coming soon</h3>
+                <p>
+                  Divisions for {season.name} have not been announced yet.
+                </p>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </>
   );
 }
