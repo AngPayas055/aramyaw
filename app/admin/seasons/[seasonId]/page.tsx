@@ -21,7 +21,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-
+import DivisionAgeEligibility from "@/app/components/DivisionAgeEligibility";
 import { getSeasonById } from "@/services/season.service";
 import {
   createDivision,
@@ -99,6 +99,9 @@ export default function SeasonDivisionsPage() {
     useState<Division | null>(null);
 
   const tournamentFormat = Form.useWatch("tournamentFormat", form);
+  const minAge = Form.useWatch("minAge", form);
+  const maxAge = Form.useWatch("maxAge", form);
+  const ageCutoffDate = Form.useWatch("ageCutoffDate", form);
 
   useEffect(() => {
     let active = true;
@@ -537,7 +540,7 @@ export default function SeasonDivisionsPage() {
             name="ageCutoffDate"
             label="Age Cutoff Date"
             dependencies={["minAge", "maxAge"]}
-            extra="Leave age limits blank for an unrestricted division."
+            extra="Players must meet the age limits on this date. Leave either age limit blank if it doesn't apply."
             rules={[
               ({ getFieldValue }) => ({
                 validator(_, value: Dayjs | null | undefined) {
@@ -560,6 +563,18 @@ export default function SeasonDivisionsPage() {
           >
             <DatePicker className="w-full" />
           </Form.Item>
+          <Alert
+            className="mb-4"
+            type="info"
+            showIcon
+            title={
+              <DivisionAgeEligibility
+                minAge={minAge}
+                maxAge={maxAge}
+                ageCutoffDate={ageCutoffDate?.format("YYYY-MM-DD")}
+              />
+            }
+          />
 
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Form.Item

@@ -30,7 +30,7 @@ import {
   Typography,
 } from "antd";
 import dayjs from "dayjs";
-
+import DivisionAgeEligibility from "@/app/components/DivisionAgeEligibility";
 import { getSeasons } from "@/services/season.service";
 import { getDivisions } from "@/services/division.service";
 import type { Season } from "@/types/season";
@@ -455,12 +455,11 @@ function JoinLeagueContent() {
                       {selectedDivision.maxPlayers} players
                     </Text>
 
-                    {selectedDivision.ageCutoffDate && (
-                      <Text type="secondary">
-                        Age cutoff:{" "}
-                        {dayjs(selectedDivision.ageCutoffDate).format("MMMM D, YYYY")}
-                      </Text>
-                    )}
+                    <DivisionAgeEligibility
+                      minAge={selectedDivision.minAge}
+                      maxAge={selectedDivision.maxAge}
+                      ageCutoffDate={selectedDivision.ageCutoffDate}
+                    />
                   </Space>
                 }
               />
