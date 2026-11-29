@@ -21,6 +21,13 @@ import PlayerStatusEditor from "./PlayerStatusEditor";
 
 const { Title } = Typography;
 
+const registrationPaymentTags = {
+  unpaid: { color: "default", label: "Unpaid" },
+  pending: { color: "orange", label: "Pending review" },
+  paid: { color: "green", label: "Paid" },
+  rejected: { color: "red", label: "Rejected" },
+};
+
 type Props = {
   team: AdminTeam;
   seasonId: string;
@@ -226,7 +233,7 @@ export default function TeamDetailsModal({
           loading={loading}
           pagination={false}
           size="small"
-          scroll={{ x: 850 }}
+          scroll={{ x: 1010 }}
           locale={{ emptyText: "No players added yet." }}
           columns={[
             {
@@ -261,6 +268,19 @@ export default function TeamDetailsModal({
               ),
             },
             {
+              title: "Registration Payment",
+              dataIndex: "registrationPaymentStatus",
+              width: 160,
+              render: (status: Player["registrationPaymentStatus"]) =>
+                status ? (
+                  <Tag color={registrationPaymentTags[status].color}>
+                    {registrationPaymentTags[status].label}
+                  </Tag>
+                ) : (
+                  "—"
+                ),
+            },
+            {
               title: "Action",
               key: "action",
               width: 130,
@@ -272,7 +292,7 @@ export default function TeamDetailsModal({
                   onSaved={(updated) => {
                     setPlayers((current) =>
                       current.map((item) =>
-                        item._id === updated._id ? updated : item,
+                        item._id === updated._id ? { ...item, ...updated } : item,
                       ),
                     );
                   }}
