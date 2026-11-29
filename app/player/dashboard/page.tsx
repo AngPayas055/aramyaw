@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "antd";
+import { Button, ConfigProvider } from "antd";
 import FindTeamPanel from "./FindTeamPanel";
 import PlayerProfileForm from "./PlayerProfileForm";
 import PlayerTeamsPanel from "./PlayerTeamsPanel";
@@ -61,13 +61,26 @@ export default function PlayerDashboardPage() {
   if (access !== "player" || !token) return null;
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Player dashboard</h1>
-        <Button onClick={handleSignOut}>Sign out</Button>
-      </div>
-      <PlayerProfileForm key={`profile-${token}`} token={token} />
-      <PlayerTeamsPanel key={`player-teams-${token}`} token={token} />
-    </main>
+    <ConfigProvider theme={{ token: { colorPrimary: "#b83d16", borderRadius: 12 } }}>
+      <main className="w-full flex-1 bg-[#fbf7f1] px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mx-auto max-w-6xl">
+          <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-linear-to-br from-[#241814] to-[#552819] p-5 sm:p-8">
+            <h1 className="text-3xl text-[#fff8ef] sm:text-4xl">
+              Player dashboard
+            </h1>
+            <Button onClick={handleSignOut}>Sign out</Button>
+          </header>
+
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <PlayerTeamsPanel key={`player-teams-${token}`} token={token} />
+            </div>
+            <div className="min-w-0">
+              <PlayerProfileForm key={`profile-${token}`} token={token} />
+            </div>
+          </div>
+        </div>
+      </main>
+    </ConfigProvider>
   );
 }
