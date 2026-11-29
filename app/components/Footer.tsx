@@ -1,37 +1,36 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer>
-      <a className="brand" href="#top">
-        <Image
-          src="/aramyaw-logo.png"
-          alt="Aramyaw BallClub logo"
-          width={46}
-          height={46}
-        />
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <div className="site-footer__identity">
+          <Link href="/" className="site-footer__brand">
+            <Image
+              src="/aramyaw-logo.png"
+              alt=""
+              width={36}
+              height={36}
+            />
+            <span>Aramyaw BallClub</span>
+          </Link>
+          <small>© {new Date().getFullYear()} Aramyaw BallClub · Est. 2018</small>
+        </div>
 
-        <span>
-          <strong>ARAMYAW</strong>
-          <small>BALLCLUB</small>
-        </span>
-      </a>
-
-      <p>Ball game is unlimited.</p>
-
-      <small>© {new Date().getFullYear()} Aramyaw BallClub. Est. 2018.</small>
-
-      <p className="developer-credit">
-        Designed & developed by{" "}
         <a
+          className="site-footer__credit"
           href="https://jmendiola.com"
           target="_blank"
           rel="noopener noreferrer"
         >
-          <br />
-          Jhon Rey Mendiola ↗
+          <span>
+            <small>Designed &amp; developed by</small>
+            <strong>Jhon Rey Mendiola</strong>
+          </span>
+          <span className="site-footer__arrow" aria-hidden="true">↗</span>
         </a>
-      </p>
+      </div>
     </footer>
   );
 }

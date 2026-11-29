@@ -70,7 +70,6 @@ export default function Home() {
         <LeaguesSection />
         <JerseySection />
         <ContactSection />
-        <Footer />
       </main>
     </ConfigProvider>
   );
