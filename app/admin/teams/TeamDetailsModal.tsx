@@ -261,10 +261,7 @@ export default function TeamDetailsModal({
               key: "status",
               width: 260,
               render: (_, player) => (
-                <PlayerStatusBadges
-                  player={player}
-                  teamApproved={team.status === "approved"}
-                />
+                <PlayerStatusBadges player={player} />
               ),
             },
             {

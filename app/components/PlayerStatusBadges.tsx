@@ -6,16 +6,11 @@ const { Text } = Typography;
 
 type Props = {
   player: Player;
-  teamApproved: boolean;
 };
 
-export default function PlayerStatusBadges({
-  player,
-  teamApproved,
-}: Props) {
+export default function PlayerStatusBadges({ player }: Props) {
   const verified = player.verificationStatus === "verified";
   const status = player.playingStatus ?? "allowed";
-  const eligible = verified && status === "allowed" && teamApproved;
 
   return (
     <div>
@@ -40,9 +35,6 @@ export default function PlayerStatusBadges({
               : "Allowed"}
         </Tag>
 
-        <Tag color={eligible ? "green" : "default"}>
-          {eligible ? "Eligible to play" : "Not cleared to play"}
-        </Tag>
       </div>
 
       {status !== "allowed" && player.statusReason && (

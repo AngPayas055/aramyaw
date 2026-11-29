@@ -390,10 +390,7 @@ export default function AdminPlayersPage() {
               key: "status",
               width: 300,
               render: (_, player) => (
-                <PlayerStatusBadges
-                  player={player}
-                  teamApproved={player.teamStatus === "approved"}
-                />
+                <PlayerStatusBadges player={player} />
               ),
             },
             {

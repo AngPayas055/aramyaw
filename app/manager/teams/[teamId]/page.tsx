@@ -378,10 +378,7 @@ export default function TeamDetailsPage() {
                             : ""}
                         </Text>
                         <div className="mt-2">
-                          <PlayerStatusBadges
-                            player={player}
-                            teamApproved={team.status === "approved"}
-                          />
+                          <PlayerStatusBadges player={player} />
 
                           <div className="mt-1">
                             <Text type="secondary">Registration fee: </Text>
