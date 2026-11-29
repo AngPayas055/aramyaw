@@ -9,13 +9,12 @@ import {
   Input,
   Select,
   Table,
+  Tabs,
   Typography,
 } from "antd";
 
 import { getSeasons } from "@/services/season.service";
 import {
-  getSeasonTeams,
-  getAdminTeamPlayers,
   type AdminTeam,
   type Player,
   type PlayingStatus,
@@ -24,6 +23,7 @@ import type { Season } from "@/types/season";
 import PlayerStatusBadges from "@/app/components/PlayerStatusBadges";
 import PlayerStatusEditor from "../teams/PlayerStatusEditor";
 import { apiUrl } from "@/services/api";
+import RegisteredAccounts from "./RegisteredAccounts";
 
 const { Title, Text } = Typography;
 
@@ -52,6 +52,30 @@ function errorMessage(cause: unknown) {
 }
 
 export default function AdminPlayersPage() {
+  return (
+    <main className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-6">
+      <Title level={2}>Players</Title>
+
+      <Tabs
+        defaultActiveKey="accounts"
+        items={[
+          {
+            key: "accounts",
+            label: "Registered Accounts",
+            children: <RegisteredAccounts />,
+          },
+          {
+            key: "roster",
+            label: "Season Roster",
+            children: <SeasonRoster />,
+          },
+        ]}
+      />
+    </main>
+  );
+}
+
+function SeasonRoster() {
   const [total, setTotal] = useState(0);
   const [divisions, setDivisions] = useState<{ value: string; label: string }[]>([]);
   const [seasons, setSeasons] = useState<Season[]>([]);
