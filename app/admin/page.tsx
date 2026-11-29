@@ -6,22 +6,14 @@ import {
   Alert,
   Button,
   Card,
-  Col,
   Empty,
-  Row,
   Skeleton,
   Statistic,
   Table,
   Tag,
   Typography,
 } from "antd";
-import {
-  FileTextOutlined,
-  ReloadOutlined,
-  TeamOutlined,
-  TrophyOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
+import { ReloadOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 
 import {
@@ -52,9 +44,7 @@ function statusColor(status: AdminTeam["status"]) {
 }
 
 function seasonIdOf(team: AdminTeam) {
-  return typeof team.season === "string"
-    ? team.season
-    : team.season._id;
+  return typeof team.season === "string" ? team.season : team.season._id;
 }
 
 export default function AdminPage() {
@@ -62,8 +52,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [selectedTeam, setSelectedTeam] =
-    useState<AdminTeam | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<AdminTeam | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,10 +65,7 @@ export default function AdminPage() {
           throw new Error("Please sign in again.");
         }
 
-        const result = await getAdminDashboard(
-          token,
-          controller.signal,
-        );
+        const result = await getAdminDashboard(token, controller.signal);
 
         if (!controller.signal.aborted) {
           setData(result);
@@ -110,50 +96,20 @@ export default function AdminPage() {
     setRefreshKey((current) => current + 1);
   }
 
-  const stats = [
-    {
-      title: "Active Seasons",
-      value: data?.stats.activeSeasons,
-      icon: <TrophyOutlined />,
-      description: "Registration or competition in progress",
-    },
-    {
-      title: "Registered Teams",
-      value: data?.stats.registeredTeams,
-      icon: <TeamOutlined />,
-      description: "Approved team registrations",
-    },
-    {
-      title: "Players",
-      value: data?.stats.players,
-      icon: <UserOutlined />,
-      description: "Roster entries across all seasons",
-    },
-    {
-      title: "Pending Registrations",
-      value: data?.stats.pendingRegistrations,
-      icon: <FileTextOutlined />,
-      description: "Teams awaiting your review",
-    },
-  ];
+  const initialLoading = loading && !data;
+  const pendingRegistrations = data?.stats.pendingRegistrations;
+  const registrationEmptyText =
+    error && !data
+      ? "Registration data is unavailable."
+      : "No team registrations yet.";
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <Text className="font-semibold! text-[#f15a24]!">
-              ARAMYAW BALLCLUB
-            </Text>
-
-            <Title level={2} className="mb-1! mt-2!">
-              Admin Dashboard
-            </Title>
-
-            <Text type="secondary">
-              Keep track of your seasons, registrations, and players.
-            </Text>
-          </div>
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <Title level={2} className="m-0!">
+            Admin Dashboard
+          </Title>
 
           <Button
             icon={<ReloadOutlined />}
@@ -178,156 +134,169 @@ export default function AdminPage() {
           />
         )}
 
-        <Row gutter={[16, 16]}>
-          {stats.map((stat) => (
-            <Col key={stat.title} xs={24} sm={12} lg={6}>
-              <Card className="h-full">
-                {loading ? (
-                  <Skeleton active paragraph={{ rows: 2 }} />
-                ) : (
-                  <>
-                    <Statistic
-                      title={stat.title}
-                      value={stat.value ?? "—"}
-                      prefix={stat.icon}
-                    />
-
-                    <Text
-                      type="secondary"
-                      className="mt-3 block text-xs!"
-                    >
-                      {stat.description}
-                    </Text>
-                  </>
-                )}
-              </Card>
-            </Col>
-          ))}
-        </Row>
-
-        {!loading &&
-          !error &&
-          data &&
-          data.stats.pendingRegistrations > 0 && (
-            <Alert
-              className="mt-5"
-              type="warning"
-              showIcon
-              title={`${data.stats.pendingRegistrations} team registration${
-                data.stats.pendingRegistrations === 1 ? "" : "s"
-              } awaiting review`}
-              action={
-                <Link href="/admin/teams">
-                  <Button size="small">Review teams</Button>
-                </Link>
-              }
+        <Card size="small" className="mb-5">
+          <div className="grid grid-cols-2 gap-4">
+            <Statistic
+              title="Approved teams"
+              value={data?.stats.registeredTeams ?? "—"}
+              loading={initialLoading}
             />
-          )}
+            <Statistic
+              title="Roster entries"
+              value={data?.stats.players ?? "—"}
+              loading={initialLoading}
+            />
+          </div>
+        </Card>
 
-        <div className="my-6 flex flex-wrap gap-3">
-          <Link href="/admin/seasons">
-            <Button type="primary" icon={<TrophyOutlined />}>
-              Manage seasons
-            </Button>
-          </Link>
-
-          <Link href="/admin/teams">
-            <Button icon={<TeamOutlined />}>
-              Manage teams
-            </Button>
-          </Link>
-        </div>
-
-        <Row gutter={[20, 20]}>
-          <Col xs={24} xl={16}>
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <section className="min-w-0" aria-label="Team registrations">
             <Card
+              size="small"
               title="Recent registrations"
-              extra={<Link href="/admin/teams">View all</Link>}
+              extra={<Link href="/admin/teams">View teams</Link>}
             >
-              <Table<AdminTeam>
-                rowKey="_id"
-                dataSource={data?.recentTeams ?? []}
-                loading={loading}
-                pagination={false}
-                size="small"
-                scroll={{ x: 650 }}
-                locale={{
-                  emptyText: error
-                    ? "Registration data is unavailable."
-                    : "No team registrations yet.",
-                }}
-                columns={[
-                  {
-                    title: "Team",
-                    key: "team",
-                    render: (_, team) => (
-                      <button
-                        type="button"
-                        className="cursor-pointer text-left font-semibold text-[#f15a24] hover:underline"
-                        onClick={() => setSelectedTeam(team)}
-                      >
-                        {team.name}
-                      </button>
-                    ),
-                  },
-                  {
-                    title: "Season",
-                    key: "season",
-                    render: (_, team) =>
-                      typeof team.season === "string"
-                        ? team.season
-                        : team.season?.name ?? "Unavailable",
-                  },
-                  {
-                    title: "Division",
-                    key: "division",
-                    render: (_, team) =>
-                      typeof team.division === "string"
-                        ? team.division
-                        : team.division?.name ?? "Unavailable",
-                  },
-                  {
-                    title: "Status",
-                    dataIndex: "status",
-                    render: (status: AdminTeam["status"]) => (
-                      <Tag color={statusColor(status)}>
-                        {status.toUpperCase()}
-                      </Tag>
-                    ),
-                  },
-                  {
-                    title: "Submitted",
-                    dataIndex: "createdAt",
-                    render: (date: string) =>
-                      dayjs(date).format("MMM D, YYYY"),
-                  },
-                ]}
-              />
-            </Card>
-          </Col>
+              {pendingRegistrations !== undefined && (
+                <div className="mb-3">
+                  {pendingRegistrations > 0 ? (
+                    <Tag color="orange">
+                      {pendingRegistrations} awaiting review
+                    </Tag>
+                  ) : (
+                    <Text type="secondary">No teams awaiting review</Text>
+                  )}
+                </div>
+              )}
 
-          <Col xs={24} xl={8}>
+              <div className="sm:hidden">
+                {initialLoading ? (
+                  <Skeleton active paragraph={{ rows: 2 }} />
+                ) : data?.recentTeams.length ? (
+                  <ul className="m-0 list-none divide-y divide-gray-100 p-0">
+                    {data.recentTeams.map((team) => (
+                      <li
+                        key={team._id}
+                        className="flex items-start justify-between gap-2 py-3"
+                      >
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            className="cursor-pointer break-words text-left font-semibold text-[#f15a24] hover:underline"
+                            onClick={() => setSelectedTeam(team)}
+                          >
+                            {team.name}
+                          </button>
+                          <Text
+                            type="secondary"
+                            className="block break-words text-xs!"
+                          >
+                            {typeof team.season === "string"
+                              ? "Season unavailable"
+                              : team.season?.name ?? "Season unavailable"}
+                            {" · "}
+                            {typeof team.division === "string"
+                              ? "Division unavailable"
+                              : team.division?.name ?? "Division unavailable"}
+                          </Text>
+                          <Text type="secondary" className="block text-xs!">
+                            {dayjs(team.createdAt).format("MMM D, YYYY")}
+                          </Text>
+                        </div>
+                        <Tag className="me-0!" color={statusColor(team.status)}>
+                          {team.status}
+                        </Tag>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={registrationEmptyText}
+                  />
+                )}
+              </div>
+
+              <div className="hidden sm:block">
+                <Table<AdminTeam>
+                  rowKey="_id"
+                  dataSource={data?.recentTeams ?? []}
+                  loading={initialLoading}
+                  pagination={false}
+                  size="small"
+                  scroll={{ x: 560 }}
+                  locale={{ emptyText: registrationEmptyText }}
+                  columns={[
+                    {
+                      title: "Team",
+                      key: "team",
+                      render: (_, team) => (
+                        <button
+                          type="button"
+                          className="cursor-pointer text-left font-semibold text-[#f15a24] hover:underline"
+                          onClick={() => setSelectedTeam(team)}
+                        >
+                          {team.name}
+                        </button>
+                      ),
+                    },
+                    {
+                      title: "Season",
+                      key: "season",
+                      render: (_, team) =>
+                        typeof team.season === "string"
+                          ? "Unavailable"
+                          : team.season?.name ?? "Unavailable",
+                    },
+                    {
+                      title: "Division",
+                      key: "division",
+                      render: (_, team) =>
+                        typeof team.division === "string"
+                          ? "Unavailable"
+                          : team.division?.name ?? "Unavailable",
+                    },
+                    {
+                      title: "Status",
+                      dataIndex: "status",
+                      render: (status: AdminTeam["status"]) => (
+                        <Tag color={statusColor(status)}>{status}</Tag>
+                      ),
+                    },
+                    {
+                      title: "Submitted",
+                      dataIndex: "createdAt",
+                      render: (date: string) =>
+                        dayjs(date).format("MMM D, YYYY"),
+                    },
+                  ]}
+                />
+              </div>
+            </Card>
+          </section>
+
+          <section className="min-w-0" aria-label="Active seasons">
             <Card
+              size="small"
               title="Active seasons"
-              extra={<Link href="/admin/seasons">View all</Link>}
+              extra={<Link href="/admin/seasons">View seasons</Link>}
             >
-              {loading ? (
+              {initialLoading ? (
                 <Skeleton active />
               ) : !data?.activeSeasons.length ? (
                 <Empty
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
                   description={
-                    error
+                    error && !data
                       ? "Season data is unavailable."
                       : "No active seasons yet."
                   }
                 />
               ) : (
-                <div className="flex flex-col gap-4">
+                <div className="divide-y divide-gray-100">
                   {data.activeSeasons.map((season) => (
                     <div
                       key={season._id}
-                      className="rounded-lg border border-gray-200 p-4"
+                      className="py-3 first:pt-0 last:pb-0"
                     >
                       <Text strong className="mb-2 block">
                         {season.name}
@@ -345,10 +314,7 @@ export default function AdminPage() {
                         {seasonLabels[season.status]}
                       </Tag>
 
-                      <Text
-                        type="secondary"
-                        className="mt-3 block text-xs!"
-                      >
+                      <Text type="secondary" className="mt-1 block text-xs!">
                         {dayjs(season.startDate).format("MMM D, YYYY")}
                         {" – "}
                         {dayjs(season.endDate).format("MMM D, YYYY")}
@@ -358,8 +324,8 @@ export default function AdminPage() {
                 </div>
               )}
             </Card>
-          </Col>
-        </Row>
+          </section>
+        </div>
 
         {selectedTeam && (
           <TeamDetailsModal
