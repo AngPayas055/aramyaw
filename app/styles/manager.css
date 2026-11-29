@@ -1,0 +1,74 @@
+.manager-page {
+  flex: 1;
+  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px);
+  background: linear-gradient(160deg, #f9ebdc 0, #fbf7f1 340px, #fbf7f1 100%);
+}
+
+.manager-content {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.manager-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 24px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid #693823;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #241814, #552819);
+}
+
+.manager-banner h2.ant-typography {
+  margin-bottom: 8px;
+  color: #fff8ef;
+  overflow-wrap: anywhere;
+}
+
+.manager-banner p {
+  margin: 0;
+  color: #f4d6ba;
+}
+
+.manager-banner .ant-btn-primary {
+  --ant-button-primary-shadow: none;
+  background: #b83d16;
+}
+
+.manager-page .manager-team-card {
+  border-color: #ead8ca;
+  border-inline-start: 4px solid #cb5529;
+  background: #fffdf9;
+}
+
+.manager-page .manager-panel {
+  border-color: #ead8ca;
+}
+
+.manager-page .manager-panel--registration .ant-card-head {
+  background: #fff1e7;
+  color: #813316;
+}
+
+.manager-page .manager-panel--division .ant-card-head {
+  background: #fff3d3;
+  color: #654708;
+}
+
+.manager-page .manager-panel--roster .ant-card-head {
+  background: #edf6f0;
+  color: #245b3d;
+}
+
+@media (max-width: 540px) {
+  .manager-banner .ant-btn {
+    width: 100%;
+  }
+
+  .manager-page .manager-team-card .ant-btn {
+    width: 100%;
+  }
+}

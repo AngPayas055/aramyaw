@@ -2,7 +2,8 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Spin } from "antd";
+import { ConfigProvider, Spin } from "antd";
+import "../styles/manager.css";
 
 type Access = "loading" | "guest" | "manager" | "admin" | "player";
 
@@ -42,9 +43,19 @@ export default function ManagerLayout({ children }: { children: ReactNode }) {
 
   if (access !== "manager") {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Spin size="large" />
-      </div>
+      <ConfigProvider
+        theme={{
+          token: {
+            colorPrimary: "#b83d16",
+            borderRadius: 12,
+          },
+          components: {
+            Button: { controlHeight: 40 },
+          },
+        }}
+      >
+        {children}
+      </ConfigProvider>
     );
   }
 

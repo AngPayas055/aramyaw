@@ -7,7 +7,6 @@ import { Alert, Button, Card, Empty, Spin, Tag, Typography } from "antd";
 import {
   ArrowRightOutlined,
   LogoutOutlined,
-  TeamOutlined,
 } from "@ant-design/icons";
 
 import { getSeasons } from "@/services/season.service";
@@ -91,8 +90,8 @@ export default function ManagerPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-4xl">
+    <main className="manager-page">
+      <div className="manager-content">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="text-xl font-bold text-[#f15a24]">
             ARAMYAW BALLCLUB
@@ -102,27 +101,21 @@ export default function ManagerPage() {
           </Button>
         </header>
 
-        <Title level={2}>Manager dashboard</Title>
-        <Paragraph type="secondary">
-          Join an open league and manage your team registrations here.
-        </Paragraph>
-
-        <Card className="mt-8">
-          <div className="flex flex-col items-start gap-4">
-            <TeamOutlined className="text-3xl text-[#f15a24]" />
-            <div>
-              <Title level={4}>Ready to join a league?</Title>
-              <Text type="secondary">
-                Choose a division and enter your team details.
-              </Text>
-            </div>
-            <Link href="/join-league">
-              <Button type="primary" icon={<ArrowRightOutlined />}>
-                Join a League
-              </Button>
-            </Link>
+        <section className="manager-banner">
+          <div>
+            <Title level={2}>Manager dashboard</Title>
+            <p>Register a team or manage your existing rosters.</p>
           </div>
-        </Card>
+
+          <Button
+            type="primary"
+            size="large"
+            href="/join-league"
+            icon={<ArrowRightOutlined />}
+          >
+            Join a League
+          </Button>
+        </section>
         <div className="my-2"></div>
 
         <Card className="mt-4" title="My teams">
@@ -138,7 +131,7 @@ export default function ManagerPage() {
                 const division = getDivisionDetails(team.division);
 
                 return (
-                  <Card key={team._id} size="small">
+                  <Card key={team._id} size="small" className="manager-team-card">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <Text strong className="block">
@@ -182,8 +175,12 @@ export default function ManagerPage() {
                       href={`/manager/teams/${team._id}`}
                       className="mt-3 inline-block"
                     >
-                      <Button size="small" icon={<ArrowRightOutlined />}>
-                        View team & players
+                      <Button
+                        href={`/manager/teams/${team._id}`}
+                        className="mt-3"
+                        icon={<ArrowRightOutlined />}
+                      >
+                        Manage team
                       </Button>
                     </Link>
 

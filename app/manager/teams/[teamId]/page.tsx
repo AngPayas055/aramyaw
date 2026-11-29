@@ -211,8 +211,8 @@ export default function TeamDetailsPage() {
   const identityLocked = editing?.verificationStatus === "verified";
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8">
-      <div className="mx-auto max-w-4xl">
+    <main className="manager-page">
+      <div className="manager-content">
         <Link href="/manager" className="text-[#f15a24]">
           ← Manager dashboard
         </Link>
@@ -230,7 +230,7 @@ export default function TeamDetailsPage() {
           />
         ) : (
           <>
-            <header className="mb-6 mt-6">
+            <header className="manager-banner mt-6">
               <Title level={2}>{team.name}</Title>
               <Text type="secondary">
                 {nameOf(team.season)} · {nameOf(team.division)} ·{" "}
