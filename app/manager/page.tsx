@@ -171,18 +171,13 @@ export default function ManagerPage() {
                       </Tag>
                     </div>
 
-                    <Link
+                    <Button
                       href={`/manager/teams/${team._id}`}
-                      className="mt-3 inline-block"
+                      className="mt-3"
+                      icon={<ArrowRightOutlined />}
                     >
-                      <Button
-                        href={`/manager/teams/${team._id}`}
-                        className="mt-3"
-                        icon={<ArrowRightOutlined />}
-                      >
-                        Manage team
-                      </Button>
-                    </Link>
+                      Manage team
+                    </Button>
 
                     {team.status === "rejected" && team.rejectionReason && (
                       <Paragraph className="mb-0 mt-3" type="danger">

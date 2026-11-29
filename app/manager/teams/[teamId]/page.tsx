@@ -168,9 +168,16 @@ export default function TeamDetailsPage() {
 
       setPlayers((current) =>
         current.map((player) =>
-          player._id === updatedPlayer._id ? updatedPlayer : player,
+          player._id === updatedPlayer._id
+            ? {
+                ...player,
+                ...updatedPlayer,
+                jerseyNumber: updatedPlayer.jerseyNumber,
+              }
+            : player,
         ),
       );
+      setModalOpen(false);
     } catch (cause) {
       setError(
         cause instanceof Error

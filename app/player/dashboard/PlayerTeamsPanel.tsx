@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Card, Spin } from "antd";
+import { Alert, Card, Form, Spin, InputNumber, Button } from "antd";
 import PlayerPaymentForm from "./PlayerPaymentForm";
 import { apiUrl } from "@/services/api";
 import FindTeamPanel from "./FindTeamPanel";
@@ -21,9 +21,89 @@ type PlayerTeam = {
     firstName: string;
     lastName: string;
     jerseyNumber?: number | null;
+    isMe?: boolean;
   }[];
 };
 
+function JerseyNumberForm({
+  teamId,
+  token,
+  initialNumber,
+  onSaved,
+}: {
+  teamId: string;
+  token: string;
+  initialNumber?: number | null;
+  onSaved: (number: number | null) => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  }>();
+
+  async function save({ jerseyNumber }: { jerseyNumber?: number | null }) {
+    setSaving(true);
+    setFeedback(undefined);
+
+    try {
+      const response = await fetch(
+        apiUrl(`/api/auth/player-teams/${encodeURIComponent(teamId)}/jersey-number`),
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ jerseyNumber: jerseyNumber ?? null }),
+        },
+      );
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Could not save your jersey number.");
+      }
+
+      onSaved(data.player.jerseyNumber);
+      setFeedback({ type: "success", message: "Jersey number saved." });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message:
+          error instanceof Error ? error.message : "Could not save your jersey number.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Form
+      className="mt-4"
+      layout="vertical"
+      initialValues={{ jerseyNumber: initialNumber ?? null }}
+      onValuesChange={() => setFeedback(undefined)}
+      onFinish={(values) => void save(values)}
+    >
+      <Form.Item
+        label="Jersey number"
+        name="jerseyNumber"
+        extra="Use a number from 0 to 99, or leave it blank to clear it."
+        rules={[{ type: "integer", min: 0, max: 99 }]}
+      >
+        <InputNumber min={0} max={99} disabled={saving} />
+      </Form.Item>
+
+      <Button htmlType="submit" loading={saving}>
+        Save jersey number
+      </Button>
+
+      {feedback && (
+        <Alert className="mt-3" type={feedback.type} title={feedback.message} showIcon />
+      )}
+    </Form>
+  );
+}
 export default function PlayerTeamsPanel({ token }: { token: string }) {
   const [teams, setTeams] = useState<PlayerTeam[] | null>(null);
   const [error, setError] = useState("");
@@ -81,6 +161,28 @@ export default function PlayerTeamsPanel({ token }: { token: string }) {
       <ul className="space-y-4">
         {teams.map((team) => (
           <li key={team._id}>
+            {team.players.filter((player) => player.isMe).map((player) => (
+            <JerseyNumberForm
+              key={player._id}
+              teamId={team._id}
+              token={token}
+              initialNumber={player.jerseyNumber}
+              onSaved={(jerseyNumber) => {
+                setTeams((current) =>
+                  current?.map((item) =>
+                    item._id === team._id
+                      ? {
+                          ...item,
+                          players: item.players.map((row) =>
+                            row._id === player._id ? { ...row, jerseyNumber } : row,
+                          ),
+                        }
+                      : item,
+                  ) ?? null,
+                );
+              }}
+            />
+          ))}
             <p className="font-semibold">{team.name}</p>
             <p className="text-sm">
               {[team.season?.name, team.division?.name, team.barangay]

@@ -43,21 +43,20 @@ export default function ManagerLayout({ children }: { children: ReactNode }) {
 
   if (access !== "manager") {
     return (
-      <ConfigProvider
-        theme={{
-          token: {
-            colorPrimary: "#b83d16",
-            borderRadius: 12,
-          },
-          components: {
-            Button: { controlHeight: 40 },
-          },
-        }}
-      >
-        {children}
-      </ConfigProvider>
+      <div className="flex min-h-screen items-center justify-center">
+        <Spin size="large" />
+      </div>
     );
   }
 
-  return children;
+  return (
+    <ConfigProvider
+      theme={{
+        token: { colorPrimary: "#b83d16", borderRadius: 12 },
+        components: { Button: { controlHeight: 40 } },
+      }}
+    >
+      {children}
+    </ConfigProvider>
+  );
 }
