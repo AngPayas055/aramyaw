@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Input } from "antd";
-
+import BirthDatePicker from "@/app/components/forms/BirthDatePicker";
 import {
   requestPlayerProfile,
   type PlayerProfile,
@@ -29,6 +29,8 @@ export default function PlayerProfileForm({ token }: { token: string }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const today = manilaDateFormat.format(new Date());
+  const isBirthDateComplete = /^\d{4}-\d{2}-\d{2}$/.test(birthDate);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -94,18 +96,13 @@ export default function PlayerProfileForm({ token }: { token: string }) {
             />
           )}
           <div>
-            <label htmlFor="player-birthdate" className="mb-1 block">
-              Birthdate
-            </label>
-            <Input
-              id="player-birthdate"
-              type="date"
+            <BirthDatePicker
               value={birthDate}
-              min="0001-01-01"
+              maxDate={today}
               required
               disabled={saving || profile.identityLocked}
-              onChange={(event) => {
-                setBirthDate(event.target.value);
+              onChange={(value) => {
+                setBirthDate(value);
                 setSaved(false);
                 setError("");
               }}
