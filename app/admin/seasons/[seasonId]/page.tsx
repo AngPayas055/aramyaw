@@ -45,6 +45,7 @@ const formatOptions: {
   { label: "Double Round Robin", value: "double_round_robin" },
   { label: "Single Elimination", value: "single_elimination" },
   { label: "Round Robin + Playoffs", value: "round_robin_playoffs" },
+  { label: "Bracketing", value: "bracketing" },
 ];
 
 interface DivisionFormValues {

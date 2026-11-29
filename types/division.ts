@@ -2,7 +2,8 @@ export type TournamentFormat =
   | "single_round_robin"
   | "double_round_robin"
   | "single_elimination"
-  | "round_robin_playoffs";
+  | "round_robin_playoffs"
+  | "bracketing";
 
 export interface Division {
   _id: string;
