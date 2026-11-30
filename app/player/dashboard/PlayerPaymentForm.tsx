@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Button, DatePicker, Form, Input, Select, Tag } from "antd";
+import { Alert, Button, DatePicker, Form, Input, Select, Tag, TimePicker } from "antd";
 import type { Dayjs } from "dayjs";
 
 import { apiUrl } from "@/services/api";
@@ -21,6 +21,7 @@ type PaymentValues = {
   method: PlayerPaymentMethod;
   referenceNumber?: string;
   paidAt: Dayjs;
+  paymentTime: Dayjs
 };
 
 type Props = {
@@ -92,7 +93,12 @@ export default function PlayerPaymentForm({
           ...(values.method !== "cash" && {
             referenceNumber: values.referenceNumber?.trim(),
           }),
-          paidAt: values.paidAt.toISOString(),
+          paidAt: values.paidAt
+            .hour(values.paymentTime.hour())
+            .minute(values.paymentTime.minute())
+            .second(0)
+            .millisecond(0)
+            .toISOString(),
         }),
       });
 
@@ -163,7 +169,7 @@ export default function PlayerPaymentForm({
           options={[
             { value: "gcash", label: playerPaymentMethodLabels.gcash },
             { value: "maya", label: playerPaymentMethodLabels.maya },
-            { value: "cash", label: "Cash (pay Kuya Jake in person)" },
+            { value: "cash", label: "Cash (Pay the organizer in person)" },
           ]}
         />
       </Form.Item>
@@ -186,8 +192,20 @@ export default function PlayerPaymentForm({
         </Form.Item>
       )}
 
-      <Form.Item name="paidAt" label="Payment date and time" rules={[{ required: true }]}>
-        <DatePicker showTime className="w-full" />
+      <Form.Item
+        name="paidAt"
+        label="Payment date"
+        rules={[{ required: true, message: "Select the payment date." }]}
+      >
+        <DatePicker className="w-full" />
+      </Form.Item>
+
+      <Form.Item
+        name="paymentTime"
+        label="Payment time"
+        rules={[{ required: true, message: "Select the payment time." }]}
+      >
+        <TimePicker use12Hours format="h:mm A" className="w-full" />
       </Form.Item>
 
       <Button type="primary" htmlType="submit" loading={saving}>
