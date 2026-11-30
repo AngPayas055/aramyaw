@@ -1,5 +1,5 @@
 import { apiUrl } from "./api";
-import type { Payment, PaymentStatus } from "./payment.service";
+import type { Payment, PaymentStatus, PlayerPaymentMethod } from "./payment.service";
 
 export const PAYMENTS_CHANGED = "aramyaw:payments-changed";
 
@@ -50,7 +50,7 @@ export type PendingPlayerPayment = {
   team: { name: string } | null;
   season: { name: string } | null;
   division: { name: string } | null;
-  method: "gcash" | "maya";
+  method: PlayerPaymentMethod;
   referenceNumber: string;
   expectedAmountCentavos: number;
   paidAt: string;

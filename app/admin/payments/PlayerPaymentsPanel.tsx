@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Button, Card, Input, Modal, Select, Space, Table, Tabs } from "antd";
-import type { PaymentStatus } from "@/services/payment.service";
+import { playerPaymentMethodLabels, type PaymentStatus } from "@/services/payment.service";
 import {
   getPendingPlayerPayments,
   reviewPlayerPayment,
@@ -128,8 +128,7 @@ export default function PlayerPaymentsPanel() {
           onChange={setMethod}
           options={[
             { value: "all", label: "All payment methods" },
-            { value: "gcash", label: "GCash" },
-            { value: "maya", label: "Maya" },
+            ...Object.entries(playerPaymentMethodLabels).map(([value, label]) => ({ value, label })),
           ]}
         />
         <Button
@@ -168,7 +167,7 @@ export default function PlayerPaymentsPanel() {
         <Table<PendingPlayerPayment>
           key={`${paymentStatus}:${method}`}
           rowKey="_id"
-          dataSource={payments}
+          dataSource={visiblePayments}
           loading={loading}
           scroll={{ x: 850 }}
           pagination={{ pageSize: 10, hideOnSinglePage: true }}
@@ -192,11 +191,11 @@ export default function PlayerPaymentsPanel() {
                 pesos.format(payment.expectedAmountCentavos / 100),
             },
             {
-              title: "Transfer",
+              title: "Payment details",
               render: (_, payment) => (
                 <div>
-                  <div>{payment.method === "gcash" ? "GCash" : "Maya"}</div>
-                  <div>{payment.referenceNumber}</div>
+                  <div>{playerPaymentMethodLabels[payment.method]}</div>
+                  {payment.method !== "cash" && <div>{payment.referenceNumber}</div>}
                   <div>{paymentDate.format(new Date(payment.paidAt))}</div>
                 </div>
               ),
@@ -256,8 +255,12 @@ export default function PlayerPaymentsPanel() {
           selection && (
             <p>
               Confirm that you received{" "}
-              {pesos.format(selection.payment.expectedAmountCentavos / 100)} for
-              reference <strong>{selection.payment.referenceNumber}</strong>.
+              {pesos.format(selection.payment.expectedAmountCentavos / 100)}
+              {selection.payment.method === "cash" ? (
+                " in cash from this player."
+              ) : (
+                <> for reference <strong>{selection.payment.referenceNumber}</strong>.</>
+              )}
             </p>
           )
         )}

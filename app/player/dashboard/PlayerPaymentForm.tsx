@@ -5,16 +5,21 @@ import { Alert, Button, DatePicker, Form, Input, Select, Tag } from "antd";
 import type { Dayjs } from "dayjs";
 
 import { apiUrl } from "@/services/api";
+import {
+  playerPaymentMethodLabels,
+  type PlayerPaymentMethod,
+} from "@/services/payment.service";
 
 type Payment = {
+  method: PlayerPaymentMethod;
   status: "pending" | "paid" | "rejected";
   expectedAmountCentavos: number;
   rejectionReason?: string;
 };
 
 type PaymentValues = {
-  method: "gcash" | "maya";
-  referenceNumber: string;
+  method: PlayerPaymentMethod;
+  referenceNumber?: string;
   paidAt: Dayjs;
 };
 
@@ -33,6 +38,8 @@ export default function PlayerPaymentForm({
   const [loadError, setLoadError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [form] = Form.useForm<PaymentValues>();
+  const isCash = Form.useWatch("method", form) === "cash";
 
   const url = apiUrl(
     `/api/auth/player-teams/${encodeURIComponent(teamId)}/payments`,
@@ -82,7 +89,9 @@ export default function PlayerPaymentForm({
         },
         body: JSON.stringify({
           method: values.method,
-          referenceNumber: values.referenceNumber.trim(),
+          ...(values.method !== "cash" && {
+            referenceNumber: values.referenceNumber?.trim(),
+          }),
           paidAt: values.paidAt.toISOString(),
         }),
       });
@@ -117,7 +126,9 @@ export default function PlayerPaymentForm({
         {payment.status === "paid" ? (
           <Tag color="green">Paid</Tag>
         ) : (
-          <Tag color="gold">Pending review</Tag>
+          <Tag color="gold">
+            {payment.method === "cash" ? "Cash payment pending confirmation" : "Pending review"}
+          </Tag>
         )}
       </div>
     );
@@ -127,6 +138,7 @@ export default function PlayerPaymentForm({
 
   return (
     <Form<PaymentValues>
+      form={form}
       layout="vertical"
       className="mt-4 max-w-md"
       onFinish={submitPayment}
@@ -149,26 +161,37 @@ export default function PlayerPaymentForm({
       <Form.Item name="method" label="Payment method" rules={[{ required: true }]}>
         <Select
           options={[
-            { value: "gcash", label: "GCash" },
-            { value: "maya", label: "Maya" },
+            { value: "gcash", label: playerPaymentMethodLabels.gcash },
+            { value: "maya", label: playerPaymentMethodLabels.maya },
+            { value: "cash", label: "Cash (pay Kuya Jake in person)" },
           ]}
         />
       </Form.Item>
 
-      <Form.Item
-        name="referenceNumber"
-        label="Reference number"
-        rules={[{ required: true, whitespace: true }]}
-      >
-        <Input maxLength={100} />
-      </Form.Item>
+      {isCash ? (
+        <Alert
+          className="mb-4"
+          type="info"
+          title="Pay your registration fee to Kuya Jake in person."
+          description="After paying, enter the date and time below. Your payment stays pending until an admin confirms receipt."
+          showIcon
+        />
+      ) : (
+        <Form.Item
+          name="referenceNumber"
+          label="Reference number"
+          rules={[{ required: true, whitespace: true }]}
+        >
+          <Input maxLength={100} />
+        </Form.Item>
+      )}
 
       <Form.Item name="paidAt" label="Payment date and time" rules={[{ required: true }]}>
         <DatePicker showTime className="w-full" />
       </Form.Item>
 
       <Button type="primary" htmlType="submit" loading={saving}>
-        Submit payment
+        {isCash ? "Report cash payment" : "Submit payment"}
       </Button>
     </Form>
   );

@@ -1,6 +1,13 @@
 import { apiUrl } from "./api";
 
 export type PaymentMethod = "gcash" | "maya";
+export type PlayerPaymentMethod = PaymentMethod | "cash";
+
+export const playerPaymentMethodLabels: Record<PlayerPaymentMethod, string> = {
+  gcash: "GCash",
+  maya: "Maya",
+  cash: "Cash",
+};
 export type PaymentStatus = "pending" | "paid" | "rejected";
 
 export interface Payment {
