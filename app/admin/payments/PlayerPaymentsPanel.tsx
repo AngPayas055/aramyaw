@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Input, Modal, Select, Space, Table, Tabs } from "antd";
+import { Alert, Button, Input, Modal, Select, Space, Table, Tabs } from "antd";
 import { playerPaymentMethodLabels, type PaymentStatus } from "@/services/payment.service";
 import {
   getPendingPlayerPayments,
@@ -119,7 +119,7 @@ export default function PlayerPaymentsPanel() {
     : payments.filter((payment) => payment.method === method);
 
   return (
-    <Card title="Player payments" className="mb-6">
+    <section aria-label="Player payments" className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Select
           aria-label="Filter player payments by payment method"
@@ -175,20 +175,30 @@ export default function PlayerPaymentsPanel() {
           columns={[
             {
               title: "Player",
-              render: (_, { player }) =>
-                player ? `${player.firstName} ${player.lastName}` : "Unavailable",
-            },
-            {
-              title: "Registration",
-              render: (_, payment) =>
-                [payment.season?.name, payment.division?.name, payment.team?.name]
-                  .filter(Boolean)
-                  .join(" · ") || "Unavailable",
+              key: "player",
+              render: (_, { player, team, season, division }) => (
+                <div className="min-w-0 break-words">
+                  <div className="font-semibold">
+                    {player ? `${player.firstName} ${player.lastName}` : "Player unavailable"}
+                  </div>
+                  {team && <div className="text-sm text-slate-700">{team.name}</div>}
+                  {(season || division) && (
+                    <div className="text-xs text-slate-600">
+                      {[season?.name, division?.name].filter(Boolean).join(" · ")}
+                    </div>
+                  )}
+                </div>
+              ),
             },
             {
               title: "Expected fee",
-              render: (_, payment) =>
-                pesos.format(payment.expectedAmountCentavos / 100),
+              key: "amount",
+              align: "right",
+              render: (_, payment) => (
+                <span className="whitespace-nowrap font-semibold tabular-nums">
+                  {pesos.format(payment.expectedAmountCentavos / 100)}
+                </span>
+              ),
             },
             {
               title: "Payment details",
@@ -265,6 +275,6 @@ export default function PlayerPaymentsPanel() {
           )
         )}
       </Modal>
-    </Card>
+    </section>
   );
 }

@@ -19,7 +19,8 @@ export default function AdminPaymentsPage() {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [selected, setSelected] = useState<AdminPayment | null>(null);
-
+  const [queue, setQueue] = useState("players");
+  
   useEffect(() => {
     let disposed = false;
     async function loadSeasons() {
@@ -43,28 +44,47 @@ export default function AdminPaymentsPage() {
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-7xl p-6">
-      <Typography.Title level={2}>Payments</Typography.Title>
-      <PlayerPaymentsPanel />
-      <Typography.Paragraph type="secondary">
-        Review registration payments across teams. Dates are shown in Philippine time.
-      </Typography.Paragraph>
-      {seasonError && <Alert className="mb-4" type="error" showIcon title={seasonError} />}
-      <Space wrap className="mb-4">
-        <Select
-          aria-label="Filter payments by season"
-          style={{ minWidth: 240 }}
-          value={seasonId ?? "all"}
-          onChange={(value) => { setSeasonId(value === "all" ? undefined : value); setPage(1); }}
-          options={[{ value: "all", label: "All seasons" }, ...seasons.map((season) => ({ value: season._id, label: season.name }))]}
-        />
-        <Button onClick={() => window.dispatchEvent(new Event(PAYMENTS_CHANGED))}>Refresh</Button>
-      </Space>
+    <main className="mx-auto w-full min-w-0 max-w-7xl px-3 py-5 sm:px-6 sm:py-8">
+      <header className="mb-4">
+        <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
+          Payments
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Review registration payments. Dates are shown in Philippine time.
+        </p>
+      </header>
+
       <Tabs
-        activeKey={status}
-        onChange={(value) => { setStatus(value as PaymentStatus); setPage(1); }}
-        items={(Object.keys(labels) as PaymentStatus[]).map((key) => ({ key, label: labels[key] }))}
+        activeKey={queue}
+        onChange={setQueue}
+        items={[
+          { key: "players", label: "Player payments" },
+          { key: "teams", label: "Team payments" },
+        ]}
       />
+
+      <div hidden={queue !== "players"}>
+        <PlayerPaymentsPanel />
+      </div>
+
+      <section hidden={queue !== "teams"} aria-label="Team payments">
+        {seasonError && <Alert className="mb-4" type="error" showIcon title={seasonError} />}
+        <Space wrap className="mb-4">
+          <Select
+            aria-label="Filter payments by season"
+            style={{ minWidth: 240 }}
+            value={seasonId ?? "all"}
+            onChange={(value) => { setSeasonId(value === "all" ? undefined : value); setPage(1); }}
+            options={[{ value: "all", label: "All seasons" }, ...seasons.map((season) => ({ value: season._id, label: season.name }))]}
+          />
+          <Button onClick={() => window.dispatchEvent(new Event(PAYMENTS_CHANGED))}>Refresh</Button>
+        </Space>
+        <Tabs
+          activeKey={status}
+          onChange={(value) => { setStatus(value as PaymentStatus); setPage(1); }}
+          items={(Object.keys(labels) as PaymentStatus[]).map((key) => ({ key, label: labels[key] }))}
+        />
+      </section>
       <PaymentResults
         key={`${seasonId ?? "all"}:${status}:${page}:${revision}`}
         seasonId={seasonId}
