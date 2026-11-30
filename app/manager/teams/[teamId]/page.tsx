@@ -239,10 +239,10 @@ export default function TeamDetailsPage() {
           <>
             <header className="manager-banner mt-6">
               <Title level={2}>{team.name}</Title>
-              <Text type="secondary">
+              <p>
                 {nameOf(team.season)} · {nameOf(team.division)} ·{" "}
                 {team.barangay}
-              </Text>
+              </p>
             </header>
 
             {!modalOpen && error && (
