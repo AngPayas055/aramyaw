@@ -28,9 +28,9 @@ export default function Hero() {
         </div>
 
         <h1>
-          Where the whole
+          Where teams come
           <br />
-          <em>barangay plays.</em>
+          <em>together to play.</em>
         </h1>
 
         <p>
