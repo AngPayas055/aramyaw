@@ -16,7 +16,7 @@ import {
 import AuthShell from "@/app/components/auth/AuthShell";
 import styles from "@/app/components/auth/AuthForm.module.css";
 
-import { registerUser } from "@/services/auth.service";
+import { registerUser, sendSignupCode } from "@/services/auth.service";
 
 type SignUpValues = {
   firstName: string;
@@ -25,6 +25,7 @@ type SignUpValues = {
   contactNumber: string;
   password: string;
   confirmPassword: string;
+  emailCode: string;
   acceptTerms: boolean;
 };
 
@@ -33,9 +34,37 @@ export default function SignUpPage() {
   const [role, setRole] = useState<RegisterRole | null>(null);
   const [loading, setLoading] = useState(false);
   const [messageApi, contextHolder] = message.useMessage();
+  const [form] = Form.useForm<SignUpValues>();
+  const [sendingCode, setSendingCode] = useState(false);
+  const [codeSentTo, setCodeSentTo] = useState("");
+  const email = Form.useWatch("email", form)?.trim().toLowerCase();
+
+  const handleSendCode = async () => {
+    try {
+      const { email } = await form.validateFields(["email"]);
+      const normalizedEmail = email.trim().toLowerCase();
+
+      setSendingCode(true);
+      await sendSignupCode(normalizedEmail);
+      form.setFieldValue("emailCode", "");
+      setCodeSentTo(normalizedEmail);
+      messageApi.success("Verification code sent. Check your inbox.");
+    } catch (error) {
+      if (error instanceof Error) {
+        messageApi.error(error.message);
+      }
+    } finally {
+      setSendingCode(false);
+    }
+  };
 
   const handleSubmit = async (values: SignUpValues) => {
-    if (!role) return;
+    if (!role || sendingCode) return;
+
+    if (values.email.trim().toLowerCase() !== codeSentTo) {
+      messageApi.error("Request a verification code for this email address.");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -46,6 +75,7 @@ export default function SignUpPage() {
         email: values.email.trim().toLowerCase(),
         contactNumber: values.contactNumber.trim(),
         password: values.password,
+        emailCode: values.emailCode,
         role,
       });
 
@@ -120,7 +150,8 @@ export default function SignUpPage() {
           layout="vertical"
           requiredMark={false}
           onFinish={handleSubmit}
-          disabled={loading || !role}
+          form={form}
+          disabled={loading || sendingCode || !role}
           hidden={!role}
         >
           <Form.Item
@@ -177,7 +208,39 @@ export default function SignUpPage() {
               autoComplete="email"
             />
           </Form.Item>
+          <Form.Item>
+            <Button
+              htmlType="button"
+              onClick={handleSendCode}
+              loading={sendingCode}
+            >
+              {codeSentTo && email === codeSentTo ? "Resend code" : "Send code"}
+            </Button>
+          </Form.Item>
 
+          <Form.Item
+            label="Email verification code"
+            name="emailCode"
+            extra={
+              codeSentTo && email === codeSentTo
+                ? `Code sent to ${codeSentTo}. It expires in 10 minutes.`
+                : "Send a code to your email address first."
+            }
+            rules={[
+              {
+                required: true,
+                pattern: /^\d{6}$/,
+                message: "Enter the six-digit code from your email.",
+              },
+            ]}
+          >
+            <Input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="Six-digit code"
+            />
+          </Form.Item>
           <Form.Item
             label="Contact number"
             name="contactNumber"

@@ -7,6 +7,7 @@ export type RegisterPayload = {
   contactNumber: string;
   password: string;
   role: RegisterRole;
+  emailCode: string;
 };
 
 export type AuthUser = {
