@@ -3,6 +3,7 @@ export type RegisterRole = "user" | "player";
 export type RegisterPayload = {
   firstName: string;
   lastName: string;
+  birthDate: string;
   email: string;
   contactNumber: string;
   password: string;

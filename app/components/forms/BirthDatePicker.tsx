@@ -1,8 +1,8 @@
 "use client";
 import { Select } from "antd";
 type BirthDatePickerProps = {
-  value: string;
-  onChange: (value: string) => void;
+  value?: string;
+  onChange?: (value: string) => void;
   maxDate: string;
   label?: string;
   disabled?: boolean;
@@ -26,7 +26,7 @@ function getDaysInMonth(year: string, month: string): number {
 }
 
 export default function BirthDatePicker({
-  value,
+  value = "",
   onChange,
   maxDate,
   label = "Birthdate",
@@ -60,7 +60,7 @@ export default function BirthDatePicker({
       nextDay = "";
     }
 
-    onChange([nextYear, nextMonth, nextDay].join("-"));
+    onChange?.([nextYear, nextMonth, nextDay].join("-"));
   }
 
   return (

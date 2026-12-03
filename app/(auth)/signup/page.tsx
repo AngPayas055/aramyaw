@@ -15,12 +15,21 @@ import {
 
 import AuthShell from "@/app/components/auth/AuthShell";
 import styles from "@/app/components/auth/AuthForm.module.css";
+import BirthDatePicker from "@/app/components/forms/BirthDatePicker";
 
 import { registerUser, sendSignupCode } from "@/services/auth.service";
+
+const manilaDateFormat = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Manila",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 type SignUpValues = {
   firstName: string;
   lastName: string;
+  birthDate: string;
   email: string;
   contactNumber: string;
   password: string;
@@ -72,6 +81,7 @@ export default function SignUpPage() {
       const data = await registerUser({
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
+        birthDate: values.birthDate,
         email: values.email.trim().toLowerCase(),
         contactNumber: values.contactNumber.trim(),
         password: values.password,
@@ -185,6 +195,24 @@ export default function SignUpPage() {
               prefix={<UserOutlined />}
               placeholder="Dela Cruz"
               autoComplete="family-name"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="birthDate"
+            rules={[
+              {
+                required: true,
+                pattern: /^\d{4}-\d{2}-\d{2}$/,
+                message: "Please enter your full birthday.",
+              },
+            ]}
+          >
+            <BirthDatePicker
+              label="Birthday"
+              maxDate={manilaDateFormat.format(new Date())}
+              required
+              disabled={loading || sendingCode || !role}
             />
           </Form.Item>
 
