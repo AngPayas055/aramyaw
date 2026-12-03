@@ -11,27 +11,23 @@ import {
 } from "antd";
 
 import {
+  updatePlayerAccountStatus,
   updatePlayerStatus,
   type Player,
   type PlayingStatus,
+  type PlayerStatusInput,
   type VerificationStatus,
 } from "@/services/team.service";
 
 const { Text } = Typography;
 
 type Props = {
-  player: Player;
-  seasonId: string;
-  teamId: string;
+  player: Omit<Player, "birthDate"> & { birthDate?: string };
   onSaved: (player: Player) => void;
-};
+} & ({ seasonId: string; teamId: string } | { account: true });
 
-export default function PlayerStatusEditor({
-  player,
-  seasonId,
-  teamId,
-  onSaved,
-}: Props) {
+export default function PlayerStatusEditor(props: Props) {
+  const { player, onSaved } = props;
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +45,7 @@ export default function PlayerStatusEditor({
     setStatus(player.playingStatus ?? "allowed");
     setReason(player.statusReason ?? "");
     setUntil(player.suspensionUntil ?? "");
-    setBirthDate(player.birthDate);
+    setBirthDate(player.birthDate ?? "");
     setFirstName(player.firstName);
     setLastName(player.lastName);
     setError("");
@@ -58,7 +54,7 @@ export default function PlayerStatusEditor({
 
   async function saveStatus() {
     if (saving) return;
-    if (!birthDate) {
+    if (!birthDate && (verification === "verified" || player.birthDate)) {
       setError("Enter a birth date.");
       return;
     }
@@ -78,23 +74,25 @@ export default function PlayerStatusEditor({
     setError("");
 
     try {
-      const result = await updatePlayerStatus(
-        seasonId,
-        teamId,
-        player._id,
-        token,
-        {
-          verificationStatus: verification,
-          playingStatus: status,
-          statusReason: status === "allowed" ? undefined : reason.trim(),
-          suspensionUntil: status === "suspended" && until ? until : undefined,
-          firstName: firstName.trim() === player.firstName ? undefined : firstName.trim(),
-          lastName: lastName.trim() === player.lastName ? undefined : lastName.trim(),
-          birthDate: birthDate === player.birthDate ? undefined : birthDate,
-        },
-      );
+      const input: PlayerStatusInput = {
+        verificationStatus: verification,
+        playingStatus: status,
+        statusReason: status === "allowed" ? undefined : reason.trim(),
+        suspensionUntil: status === "suspended" && until ? until : undefined,
+        firstName: firstName.trim() === player.firstName ? undefined : firstName.trim(),
+        lastName: lastName.trim() === player.lastName ? undefined : lastName.trim(),
+        birthDate: !birthDate || birthDate === player.birthDate ? undefined : birthDate,
+      };
 
-      onSaved(result.player);
+      if ("account" in props) {
+        const { account } = await updatePlayerAccountStatus(player._id, token, input);
+        onSaved(account);
+      } else {
+        const { player: updated } = await updatePlayerStatus(
+          props.seasonId, props.teamId, player._id, token, input,
+        );
+        onSaved(updated);
+      }
       setOpen(false);
     } catch (cause) {
       setError(

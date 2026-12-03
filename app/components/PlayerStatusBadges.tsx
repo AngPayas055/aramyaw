@@ -5,7 +5,7 @@ import type { Player } from "@/services/team.service";
 const { Text } = Typography;
 
 type Props = {
-  player: Player;
+  player: Pick<Player, "verificationStatus" | "playingStatus" | "statusReason" | "suspensionUntil">;
 };
 
 export default function PlayerStatusBadges({ player }: Props) {

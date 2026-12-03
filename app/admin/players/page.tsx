@@ -52,6 +52,8 @@ function errorMessage(cause: unknown) {
 }
 
 export default function AdminPlayersPage() {
+  const [accountRevision, setAccountRevision] = useState(0);
+  const [rosterRevision, setRosterRevision] = useState(0);
   return (
     <main className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-6">
       <Title level={2}>Players</Title>
@@ -62,12 +64,12 @@ export default function AdminPlayersPage() {
           {
             key: "accounts",
             label: "Registered Accounts",
-            children: <RegisteredAccounts />,
+            children: <RegisteredAccounts rosterRevision={rosterRevision} onSaved={() => setAccountRevision((value) => value + 1)} />,
           },
           {
             key: "roster",
             label: "Season Roster",
-            children: <SeasonRoster />,
+            children: <SeasonRoster accountRevision={accountRevision} onSaved={() => setRosterRevision((value) => value + 1)} />,
           },
         ]}
       />
@@ -75,7 +77,10 @@ export default function AdminPlayersPage() {
   );
 }
 
-function SeasonRoster() {
+function SeasonRoster({ accountRevision, onSaved }: {
+  accountRevision: number;
+  onSaved: () => void;
+}) {
   const [total, setTotal] = useState(0);
   const [divisions, setDivisions] = useState<{ value: string; label: string }[]>([]);
   const [seasons, setSeasons] = useState<Season[]>([]);
@@ -183,7 +188,7 @@ function SeasonRoster() {
 
     void loadPlayers();
     return () => controller.abort();
-  }, [seasonId, divisionId, playingStatus, search, page, revision]);
+  }, [seasonId, divisionId, playingStatus, search, page, revision, accountRevision]);
 
   const query = search.trim().toLowerCase();
 
@@ -428,19 +433,9 @@ function SeasonRoster() {
                     player={player}
                     seasonId={seasonId}
                     teamId={player.teamId}
-                    onSaved={(updated) => {
-                      setPlayers((current) =>
-                        current.map((item) =>
-                          item._id === updated._id &&
-                          item.teamId === player.teamId
-                            ? {
-                                ...item,
-                                ...updated,
-                              }
-                            : item,
-                        ),
-                      );
-                      setPage(1);
+                    onSaved={() => {
+                      refreshPlayers();
+                      onSaved();
                     }}
                   />
                 ) : null,

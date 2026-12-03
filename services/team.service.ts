@@ -252,6 +252,19 @@ export function updatePlayerStatus(
   );
 }
 
+export function updatePlayerAccountStatus(
+  accountId: string,
+  token: string,
+  input: PlayerStatusInput,
+) {
+  return playerRequest<{ account: Player }>(
+    `/api/admin/player-accounts/${encodeURIComponent(accountId)}`,
+    token,
+    "PATCH",
+    input,
+  );
+}
+
 export function getPlayers(
   seasonId: string,
   teamId: string,
