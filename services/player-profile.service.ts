@@ -3,6 +3,7 @@ import { apiUrl } from "./api";
 export type PlayerProfile = {
   firstName: string;
   lastName: string;
+  contactNumber: string;
   birthDate: string | null;
   identityLocked: boolean;
   playingStatus: "allowed" | "suspended" | "banned";

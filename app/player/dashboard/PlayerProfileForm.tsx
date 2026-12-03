@@ -23,23 +23,38 @@ function getAgeToday(birthDate: string): number {
   return birthdayHasPassed ? yearDifference : yearDifference - 1;
 }
 
+type ProfileEdits = Pick<PlayerProfile, "firstName" | "lastName" | "contactNumber"> & {
+  birthDate: string;
+};
+
 export default function PlayerProfileForm({ token }: { token: string }) {
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
-  const [birthDate, setBirthDate] = useState("");
+  const [edits, setEdits] = useState<Partial<ProfileEdits>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const today = manilaDateFormat.format(new Date());
-  const isBirthDateComplete = /^\d{4}-\d{2}-\d{2}$/.test(birthDate);
+  const firstName = edits.firstName ?? profile?.firstName ?? "";
+  const lastName = edits.lastName ?? profile?.lastName ?? "";
+  const birthDate = edits.birthDate ?? profile?.birthDate ?? "";
+  const contactNumber = edits.contactNumber ?? profile?.contactNumber ?? "";
+  const updates: Partial<ProfileEdits> = {};
+
+  if (profile && !profile.identityLocked) {
+    if (firstName.trim() !== profile.firstName) updates.firstName = firstName.trim();
+    if (lastName.trim() !== profile.lastName) updates.lastName = lastName.trim();
+    if (birthDate !== (profile.birthDate ?? "")) updates.birthDate = birthDate;
+  }
+  if (profile && contactNumber.trim() !== profile.contactNumber) {
+    updates.contactNumber = contactNumber.trim();
+  }
+  const hasChanges = Object.keys(updates).length > 0;
 
   useEffect(() => {
     const controller = new AbortController();
 
     requestPlayerProfile(token, { signal: controller.signal })
-      .then((profile) => {
-        setProfile(profile);
-        setBirthDate(profile.birthDate ?? "");
-      })
+      .then(setProfile)
       .catch(() => {
         if (!controller.signal.aborted) {
           setError("Could not load your profile. Refresh the page to try again.");
@@ -49,9 +64,15 @@ export default function PlayerProfileForm({ token }: { token: string }) {
     return () => controller.abort();
   }, [token]);
 
-  async function saveBirthDate(event: FormEvent<HTMLFormElement>) {
+  function editField(field: keyof ProfileEdits, value: string) {
+    setEdits((previous) => ({ ...previous, [field]: value }));
+    setSaved(false);
+    setError("");
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!profile || profile.identityLocked) return;
+    if (!profile || !hasChanges || saving) return;
     setSaving(true);
     setSaved(false);
     setError("");
@@ -60,15 +81,15 @@ export default function PlayerProfileForm({ token }: { token: string }) {
       const updatedProfile = await requestPlayerProfile(token, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ birthDate }),
+        body: JSON.stringify(updates),
       });
 
       setProfile(updatedProfile);
-      setBirthDate(updatedProfile.birthDate ?? "");
+      setEdits({});
       setSaved(true);
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : "Could not save your birthdate.",
+        error instanceof Error ? error.message : "Could not save your profile.",
       );
     } finally {
       setSaving(false);
@@ -96,10 +117,7 @@ export default function PlayerProfileForm({ token }: { token: string }) {
       )}
       
       {profile && (
-        <form onSubmit={saveBirthDate} className="flex flex-col gap-4">
-          <p className="font-medium">
-            {profile.firstName} {profile.lastName}
-          </p>
+        <form onSubmit={saveProfile} className="flex flex-col gap-4">
           {profile.identityLocked && (
             <Alert
               type="info"
@@ -107,17 +125,48 @@ export default function PlayerProfileForm({ token }: { token: string }) {
               title="This player is verified. Only admins can edit the first name, last name, and birthdate."
             />
           )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="player-first-name">First name</label>
+              <Input
+                id="player-first-name"
+                value={firstName}
+                autoComplete="given-name"
+                disabled={saving || profile.identityLocked}
+                required
+                onChange={(event) => editField("firstName", event.target.value)}
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor="player-last-name">Last name</label>
+              <Input
+                id="player-last-name"
+                value={lastName}
+                autoComplete="family-name"
+                disabled={saving || profile.identityLocked}
+                required
+                onChange={(event) => editField("lastName", event.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="player-contact-number">Contact number</label>
+            <Input
+              id="player-contact-number"
+              type="tel"
+              value={contactNumber}
+              autoComplete="tel"
+              disabled={saving}
+              placeholder="09XXXXXXXXX"
+              onChange={(event) => editField("contactNumber", event.target.value)}
+            />
+          </div>
           <div>
             <BirthDatePicker
               value={birthDate}
               maxDate={today}
-              required
               disabled={saving || profile.identityLocked}
-              onChange={(value) => {
-                setBirthDate(value);
-                setSaved(false);
-                setError("");
-              }}
+              onChange={(value) => editField("birthDate", value)}
             />
             {profile.birthDate && (
               <p className="mt-1 text-sm">
@@ -130,13 +179,13 @@ export default function PlayerProfileForm({ token }: { token: string }) {
             type="primary"
             htmlType="submit"
             loading={saving}
-            disabled={profile.identityLocked || !birthDate || birthDate === profile.birthDate}
+            disabled={!hasChanges}
             className="self-start"
           >
-            Save birthdate
+            Save profile
           </Button>
 
-          {saved && <Alert type="success" title="Birthdate saved." showIcon />}
+          {saved && <Alert type="success" title="Profile saved." showIcon />}
         </form>
       )}
     </Card>
