@@ -1,30 +1,31 @@
 import { apiUrl } from "./api";
 
-export type PlayerProfile = {
+export type AccountProfile = {
   firstName: string;
   lastName: string;
   contactNumber: string;
   birthDate: string | null;
-  identityLocked: boolean;
-  playingStatus: "allowed" | "suspended" | "banned";
+  identityLocked?: boolean;
+  playingStatus?: "allowed" | "suspended" | "banned";
   suspensionUntil?: string;
 };
 
-export async function requestPlayerProfile(
+export async function requestAccountProfile(
   token: string,
+  account: "player" | "manager",
   options: RequestInit = {},
-): Promise<PlayerProfile> {
+): Promise<AccountProfile> {
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(apiUrl("/api/auth/player-profile"), {
+  const response = await fetch(apiUrl(`/api/auth/${account}-profile`), {
     ...options,
     headers,
     cache: "no-store",
   });
 
   if (response.status === 401) {
-    throw new Error("Sign in with your player account to use your profile.");
+    throw new Error("Sign in to use your profile.");
   }
 
   const data = await response.json().catch(() => null);

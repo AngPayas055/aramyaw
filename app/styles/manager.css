@@ -1,12 +1,59 @@
 .manager-page {
   flex: 1;
-  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px);
+  padding: clamp(20px, 4vw, 40px) 0;
   background: linear-gradient(160deg, #f9ebdc 0, #fbf7f1 340px, #fbf7f1 100%);
 }
 
 .manager-content {
-  max-width: 1040px;
+  width: min(1040px, calc(100% - 2 * clamp(16px, 4vw, 32px)));
   margin-inline: auto;
+}
+
+.manager-navbar {
+  border-bottom: 1px solid #ead8ca;
+  background: #fffdf9;
+}
+
+.manager-navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  padding-block: 12px;
+}
+
+.manager-navbar-brand {
+  color: #963813;
+  font-weight: 800;
+}
+
+.manager-navbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.manager-navbar-links a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.manager-navbar-links a:hover,
+.manager-navbar-links a:focus-visible,
+.manager-navbar-links a[data-active="true"] {
+  background: #f8e5d8;
+  color: #813316;
+}
+
+.manager-navbar-signout {
+  margin-inline-start: auto;
+}
+
+.manager-page-title {
+  margin-bottom: 20px;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.1;
 }
 
 .manager-banner {
@@ -64,6 +111,15 @@
 }
 
 @media (max-width: 540px) {
+  .manager-navbar-inner {
+    flex-wrap: wrap;
+  }
+
+  .manager-navbar-links {
+    order: 1;
+    width: 100%;
+  }
+
   .manager-banner .ant-btn {
     width: 100%;
   }

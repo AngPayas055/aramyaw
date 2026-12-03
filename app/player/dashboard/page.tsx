@@ -4,7 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ConfigProvider } from "antd";
 import FindTeamPanel from "./FindTeamPanel";
-import PlayerProfileForm from "./PlayerProfileForm";
+import AccountProfileForm from "@/app/components/forms/AccountProfileForm";
 import PlayerTeamsPanel from "./PlayerTeamsPanel";
 
 function subscribe(onChange: () => void) {
@@ -76,7 +76,7 @@ export default function PlayerDashboardPage() {
               <PlayerTeamsPanel key={`player-teams-${token}`} token={token} />
             </div>
             <div className="min-w-0">
-              <PlayerProfileForm key={`profile-${token}`} token={token} />
+              <AccountProfileForm key={`profile-${token}`} token={token} account="player" />
             </div>
           </div>
         </div>

@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Empty, Spin, Tag, Typography } from "antd";
-import {
-  ArrowRightOutlined,
-  LogoutOutlined,
-} from "@ant-design/icons";
+import { ArrowRightOutlined } from "@ant-design/icons";
 
 import { getSeasons } from "@/services/season.service";
 import { getMyTeams, type Team } from "@/services/team.service";
@@ -82,25 +78,9 @@ export default function ManagerPage() {
     void loadTeams();
   }, [router]);
 
-  function handleSignOut() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.dispatchEvent(new Event("auth-change"));
-    router.replace("/signin");
-  }
-
   return (
     <main className="manager-page">
       <div className="manager-content">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-bold text-[#f15a24]">
-            ARAMYAW BALLCLUB
-          </Link>
-          <Button icon={<LogoutOutlined />} onClick={handleSignOut}>
-            Sign out
-          </Button>
-        </header>
-
         <section className="manager-banner">
           <div>
             <Title level={2}>Manager dashboard</Title>
@@ -116,9 +96,7 @@ export default function ManagerPage() {
             Join a League
           </Button>
         </section>
-        <div className="my-2"></div>
-
-        <Card className="mt-4" title="My teams">
+        <Card title="My teams">
           {loading ? (
             <Spin />
           ) : error ? (

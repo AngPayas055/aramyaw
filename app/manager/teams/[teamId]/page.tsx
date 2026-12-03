@@ -283,13 +283,11 @@ export default function TeamDetailsPage() {
                 </p>
               )}
             </Card>
-            <div className="mt-2"></div>
             <TeamPaymentPanel
               seasonId={seasonId}
               teamId={team._id}
               teamStatus={team.status}
             />
-            <div className="mt-2"></div>
             <JoinRequestsPanel
               key={`${seasonId}:${team._id}`}
               seasonId={seasonId}
@@ -339,8 +337,6 @@ export default function TeamDetailsPage() {
                 <p className="mt-3">{division.description}</p>
               )}
             </Card>
-            <div className="my-2"></div>
-
             <Card
               title={`Players (${players.length}${
                 maxPlayers ? `/${maxPlayers}` : ""

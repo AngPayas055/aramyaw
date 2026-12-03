@@ -4,9 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Input } from "antd";
 import BirthDatePicker from "@/app/components/forms/BirthDatePicker";
 import {
-  requestPlayerProfile,
-  type PlayerProfile,
-} from "@/services/player-profile.service";
+  requestAccountProfile,
+  type AccountProfile,
+} from "@/services/account-profile.service";
 
 const manilaDateFormat = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Manila",
@@ -23,12 +23,18 @@ function getAgeToday(birthDate: string): number {
   return birthdayHasPassed ? yearDifference : yearDifference - 1;
 }
 
-type ProfileEdits = Pick<PlayerProfile, "firstName" | "lastName" | "contactNumber"> & {
+type ProfileEdits = Pick<AccountProfile, "firstName" | "lastName" | "contactNumber"> & {
   birthDate: string;
 };
 
-export default function PlayerProfileForm({ token }: { token: string }) {
-  const [profile, setProfile] = useState<PlayerProfile | null>(null);
+export default function AccountProfileForm({
+  token,
+  account,
+}: {
+  token: string;
+  account: "player" | "manager";
+}) {
+  const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [edits, setEdits] = useState<Partial<ProfileEdits>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -53,7 +59,7 @@ export default function PlayerProfileForm({ token }: { token: string }) {
   useEffect(() => {
     const controller = new AbortController();
 
-    requestPlayerProfile(token, { signal: controller.signal })
+    requestAccountProfile(token, account, { signal: controller.signal })
       .then(setProfile)
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -62,7 +68,7 @@ export default function PlayerProfileForm({ token }: { token: string }) {
       });
 
     return () => controller.abort();
-  }, [token]);
+  }, [token, account]);
 
   function editField(field: keyof ProfileEdits, value: string) {
     setEdits((previous) => ({ ...previous, [field]: value }));
@@ -78,7 +84,7 @@ export default function PlayerProfileForm({ token }: { token: string }) {
     setError("");
 
     try {
-      const updatedProfile = await requestPlayerProfile(token, {
+      const updatedProfile = await requestAccountProfile(token, account, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updates),
@@ -98,7 +104,7 @@ export default function PlayerProfileForm({ token }: { token: string }) {
 
   return (
     <Card
-      title="Player profile"
+      title={account === "player" ? "Player profile" : "Profile details"}
       style={{ borderTop: "3px solid #ea580c" }}
     >
       {error && <Alert type="error" title={error} showIcon />}
