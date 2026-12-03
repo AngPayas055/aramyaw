@@ -82,6 +82,18 @@ export default function PlayerProfileForm({ token }: { token: string }) {
     >
       {error && <Alert type="error" title={error} showIcon />}
       {!profile && !error && <p role="status">Loading your profile…</p>}
+      {profile?.playingStatus === "banned" && (
+        <Alert className="mb-4" type="error" title="Playing status: Banned" showIcon />
+      )}
+      {profile?.playingStatus === "suspended" && (
+        <Alert
+          className="mb-4"
+          type="warning"
+          title="Playing status: Suspended"
+          description={profile.suspensionUntil && `Suspension end: ${profile.suspensionUntil}`}
+          showIcon
+        />
+      )}
       
       {profile && (
         <form onSubmit={saveBirthDate} className="flex flex-col gap-4">

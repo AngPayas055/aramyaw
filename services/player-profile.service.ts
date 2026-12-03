@@ -5,6 +5,8 @@ export type PlayerProfile = {
   lastName: string;
   birthDate: string | null;
   identityLocked: boolean;
+  playingStatus: "allowed" | "suspended" | "banned";
+  suspensionUntil?: string;
 };
 
 export async function requestPlayerProfile(
