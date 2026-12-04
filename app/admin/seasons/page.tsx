@@ -247,7 +247,7 @@ export default function SeasonsPage() {
           loading={loading}
           dataSource={result?.seasons ?? []}
           tableLayout="fixed"
-          scroll={{ x: 1100 }}
+          scroll={{ x: 1320 }}
           pagination={{
             current: page,
             pageSize: 10,
@@ -279,10 +279,16 @@ export default function SeasonsPage() {
               ),
             },
             {
-              title: "Registration Deadline",
+              title: "Registration Opens",
+              dataIndex: "registrationOpensAt",
+              render: (value: string) =>
+                value ? dayjs(value).format("MMM D, YYYY h:mm A") : "—",
+            },
+            {
+              title: "Registration Closes",
               dataIndex: "registrationClosesAt",
               render: (value: string) =>
-                dayjs(value).format("MMM D, YYYY h:mm A"),
+                value ? dayjs(value).format("MMM D, YYYY h:mm A") : "—",
             },
             {
               title: "Status",

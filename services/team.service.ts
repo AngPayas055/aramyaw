@@ -1,10 +1,21 @@
 import { apiUrl } from "./api";
 import type { TeamPayments } from "./payment.service";
 
-export interface Team {
-  _id: string;
+export interface TeamDetails {
   name: string;
   barangay: string;
+  coach: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    contactNumber: string;
+  };
+  assistantCoach?: string;
+  notes?: string;
+}
+
+export interface Team extends TeamDetails {
+  _id: string;
   status: "pending" | "approved" | "rejected";
   rejectionReason?: string;
   season: string | { _id: string; name: string; status: string };
@@ -39,14 +50,6 @@ export interface CreateTeamPayload {
 
 export interface AdminTeam extends Team {
   paymentStatus?: TeamPayments["paymentStatus"] | null;
-  coach: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    contactNumber: string;
-  };
-  assistantCoach?: string;
-  notes?: string;
   manager: {
     _id: string;
     firstName: string;
@@ -103,23 +106,30 @@ export async function getMyTeams(
   return data;
 }
 
-export interface AdminTeam extends Team {
-  paymentStatus?: TeamPayments["paymentStatus"] | null;
-  coach: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    contactNumber: string;
-  };
-  assistantCoach?: string;
-  notes?: string;
-  manager: {
-    _id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    contactNumber: string;
-  };
+export async function updateTeamDetails(
+  seasonId: string,
+  teamId: string,
+  details: TeamDetails,
+  token: string,
+): Promise<{ message: string; team: TeamDetails }> {
+  const response = await fetch(
+    apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}/teams/${encodeURIComponent(teamId)}`),
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(details),
+    },
+  );
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Could not save team details.");
+  }
+
+  return data;
 }
 
 export async function getSeasonTeams(

@@ -18,6 +18,7 @@ import {
   Typography,
 } from "antd";
 import JoinRequestsPanel from "./JoinRequestsPanel";
+import TeamDetailsCard from "./TeamDetailsCard";
 import { getSeasons } from "@/services/season.service";
 import {
   editPlayer,
@@ -236,8 +237,8 @@ export default function TeamDetailsPage() {
             title={error || "Team not found."}
           />
         ) : (
-          <>
-            <header className="manager-banner mt-6">
+          <div className="manager-team-sections">
+            <header className="manager-banner">
               <Title level={2}>{team.name}</Title>
               <p>
                 {nameOf(team.season)} · {nameOf(team.division)} ·{" "}
@@ -247,7 +248,6 @@ export default function TeamDetailsPage() {
 
             {!modalOpen && error && (
               <Alert
-                className="mb-4"
                 type="error"
                 showIcon
                 title={error}
@@ -256,7 +256,15 @@ export default function TeamDetailsPage() {
               />
             )}
 
-            <Card title="Registration status" className="mb-4">
+            <TeamDetailsCard
+              key={team._id}
+              team={team}
+              seasonId={seasonId}
+              onSaved={(details) => setTeam((current) =>
+                current?._id === team._id ? { ...current, ...details } : current,
+              )}
+            />
+            <Card title="Registration status">
               <Tag
                 color={
                   team.status === "approved"
@@ -297,7 +305,7 @@ export default function TeamDetailsPage() {
                 setPlayers(players);
               }}
             />
-            <Card title="Division rules" className="mb-4">
+            <Card title="Division rules">
               <div className="flex flex-wrap gap-2">
                 {division?.minAge != null ||
                 division?.maxAge != null ? (
@@ -501,7 +509,7 @@ export default function TeamDetailsPage() {
                 </Form.Item>
               </Form>
             </Modal>
-          </>
+          </div>
         )}
       </div>
     </main>

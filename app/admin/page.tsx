@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Empty,
+  message,
   Skeleton,
   Statistic,
   Table,
@@ -20,7 +21,7 @@ import {
   getAdminDashboard,
   type AdminDashboardData,
 } from "@/services/admin.service";
-import type { AdminTeam } from "@/services/team.service";
+import { reviewTeam, type AdminTeam } from "@/services/team.service";
 import type { SeasonStatus } from "@/types/season";
 import TeamDetailsModal from "./teams/TeamDetailsModal";
 
@@ -44,15 +45,17 @@ function statusColor(status: AdminTeam["status"]) {
 }
 
 function seasonIdOf(team: AdminTeam) {
-  return typeof team.season === "string" ? team.season : team.season._id;
+  return typeof team.season === "string" ? team.season : team.season?._id;
 }
 
 export default function AdminPage() {
+  const [messageApi, messageContext] = message.useMessage();
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedTeam, setSelectedTeam] = useState<AdminTeam | null>(null);
+  const [approvingTeamId, setApprovingTeamId] = useState<string>();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -96,6 +99,72 @@ export default function AdminPage() {
     setRefreshKey((current) => current + 1);
   }
 
+  async function approveTeam(team: AdminTeam) {
+    const seasonId = seasonIdOf(team);
+    if (!seasonId || loading || approvingTeamId || team.status !== "pending") {
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      messageApi.error("Please sign in again.");
+      return;
+    }
+
+    setApprovingTeamId(team._id);
+    try {
+      const result = await reviewTeam(
+        seasonId,
+        team._id,
+        { status: "approved" },
+        token,
+      );
+
+      setData((current) => {
+        if (!current) return current;
+
+        return {
+          ...current,
+          stats: {
+            ...current.stats,
+            registeredTeams: current.stats.registeredTeams + 1,
+            pendingRegistrations: Math.max(0, current.stats.pendingRegistrations - 1),
+          },
+          recentTeams: current.recentTeams.map((item) =>
+            item._id === team._id ? { ...item, status: result.team.status } : item,
+          ),
+        };
+      });
+      setSelectedTeam((current) =>
+        current?._id === team._id ? { ...current, status: result.team.status } : current,
+      );
+      messageApi.success(result.message);
+      refreshDashboard();
+    } catch (cause) {
+      messageApi.error(cause instanceof Error ? cause.message : "Approval failed.");
+    } finally {
+      setApprovingTeamId(undefined);
+    }
+  }
+
+  function renderApproveButton(team: AdminTeam) {
+    if (team.status !== "pending" || !seasonIdOf(team)) return null;
+
+    return (
+      <Button
+        type="primary"
+        size="small"
+        aria-label={`Approve ${team.name} registration`}
+        loading={approvingTeamId === team._id}
+        disabled={loading || Boolean(approvingTeamId)}
+        onClick={() => void approveTeam(team)}
+      >
+        Approve
+      </Button>
+    );
+  }
+
+  const selectedSeasonId = selectedTeam ? seasonIdOf(selectedTeam) : undefined;
   const initialLoading = loading && !data;
   const pendingRegistrations = data?.stats.pendingRegistrations;
   const registrationEmptyText =
@@ -105,6 +174,7 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-6 sm:px-6">
+      {messageContext}
       <div className="mx-auto max-w-7xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Title level={2} className="m-0!">
@@ -114,6 +184,7 @@ export default function AdminPage() {
           <Button
             icon={<ReloadOutlined />}
             loading={loading}
+            disabled={Boolean(approvingTeamId)}
             onClick={refreshDashboard}
           >
             Refresh
@@ -202,9 +273,12 @@ export default function AdminPage() {
                             {dayjs(team.createdAt).format("MMM D, YYYY")}
                           </Text>
                         </div>
-                        <Tag className="me-0!" color={statusColor(team.status)}>
-                          {team.status}
-                        </Tag>
+                        <div className="flex shrink-0 flex-col items-end gap-2">
+                          <Tag className="me-0!" color={statusColor(team.status)}>
+                            {team.status}
+                          </Tag>
+                          {renderApproveButton(team)}
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -223,7 +297,7 @@ export default function AdminPage() {
                   loading={initialLoading}
                   pagination={false}
                   size="small"
-                  scroll={{ x: 560 }}
+                  scroll={{ x: 640 }}
                   locale={{ emptyText: registrationEmptyText }}
                   columns={[
                     {
@@ -267,6 +341,11 @@ export default function AdminPage() {
                       dataIndex: "createdAt",
                       render: (date: string) =>
                         dayjs(date).format("MMM D, YYYY"),
+                    },
+                    {
+                      title: "Actions",
+                      key: "actions",
+                      render: (_, team) => renderApproveButton(team),
                     },
                   ]}
                 />
@@ -319,6 +398,18 @@ export default function AdminPage() {
                         {" – "}
                         {dayjs(season.endDate).format("MMM D, YYYY")}
                       </Text>
+                      <Text type="secondary" className="mt-1 block text-xs!">
+                        Registration opens{" "}
+                        {season.registrationOpensAt
+                          ? dayjs(season.registrationOpensAt).format("MMM D, YYYY h:mm A")
+                          : "—"}
+                      </Text>
+                      <Text type="secondary" className="block text-xs!">
+                        Registration closes{" "}
+                        {season.registrationClosesAt
+                          ? dayjs(season.registrationClosesAt).format("MMM D, YYYY h:mm A")
+                          : "—"}
+                      </Text>
                     </div>
                   ))}
                 </div>
@@ -327,11 +418,11 @@ export default function AdminPage() {
           </section>
         </div>
 
-        {selectedTeam && (
+        {selectedTeam && selectedSeasonId && (
           <TeamDetailsModal
             key={selectedTeam._id}
             team={selectedTeam}
-            seasonId={seasonIdOf(selectedTeam)}
+            seasonId={selectedSeasonId}
             onClose={() => setSelectedTeam(null)}
           />
         )}
