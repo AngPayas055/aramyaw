@@ -8,8 +8,8 @@ import {
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 
-import { getSeasons } from "@/services/season.service";
-import { getDivisions } from "@/services/division.service";
+import { getOpenSeasons, getSeasons } from "@/services/season.service";
+import { getAllDivisions } from "@/services/division.service";
 import type { Season } from "@/types/season";
 import type { Division } from "@/types/division";
 import Link from "next/link";
@@ -76,8 +76,7 @@ function getDivisionDescription(division: Division) {
 }
 
 export default function LeaguesSection() {
-  const [season, setSeason] = useState<Season | null>(null);
-  const [divisions, setDivisions] = useState<Division[]>([]);
+  const [cups, setCups] = useState<{ season: Season; divisions: Division[] | null }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -87,31 +86,19 @@ export default function LeaguesSection() {
         setLoading(true);
         setError("");
 
-        const seasonsResponse = await getSeasons("", {
-          page: 1,
-          limit: 20,
-        });
-
-        // Change `seasons` if your response uses `data` or another property.
-        const featuredSeason = selectFeaturedSeason(
-          seasonsResponse.seasons,
+        const openSeasons = await getOpenSeasons("");
+        const fallback = openSeasons.length === 0
+          ? selectFeaturedSeason((await getSeasons("", { page: 1, limit: 20 })).seasons)
+          : undefined;
+        const seasons = fallback ? [fallback] : openSeasons;
+        const results = await Promise.allSettled(
+          seasons.map((season) => getAllDivisions(season._id, "")),
         );
 
-        if (!featuredSeason) {
-          setSeason(null);
-          setDivisions([]);
-          return;
-        }
-
-        setSeason(featuredSeason);
-
-        const divisionsResponse = await getDivisions(
-          featuredSeason._id,
-          "",
-        );
-
-        // Change `divisions` if your response uses `data`.
-        setDivisions(divisionsResponse.divisions);
+        setCups(seasons.map((season, index) => {
+          const result = results[index];
+          return { season, divisions: result.status === "fulfilled" ? result.value : null };
+        }));
       } catch (error) {
         setError(
           error instanceof Error
@@ -126,9 +113,13 @@ export default function LeaguesSection() {
     void loadLeague();
   }, []);
 
+  const divisionCount = loading || error || cups.some(({ divisions }) => divisions === null)
+    ? null
+    : cups.reduce((total, { divisions }) => total + (divisions?.length ?? 0), 0);
+
   return (
     <>
-      <ProofStrip divisionCount={loading || error ? null : divisions.length} />
+      <ProofStrip divisionCount={divisionCount} />
       <section id="leagues" className="section leagues-section">
         <div className="section-heading">
           <div>
@@ -151,7 +142,7 @@ export default function LeaguesSection() {
         {loading && (
           <div className="league-state">
             <LoadingOutlined spin />
-            <p>Loading the current league...</p>
+            <p>Loading tournaments...</p>
           </div>
         )}
 
@@ -161,7 +152,7 @@ export default function LeaguesSection() {
           </div>
         )}
 
-        {!loading && !error && !season && (
+        {!loading && !error && cups.length === 0 && (
           <div className="league-state">
             <TeamOutlined />
             <h3>No active season yet</h3>
@@ -169,8 +160,8 @@ export default function LeaguesSection() {
           </div>
         )}
 
-        {!loading && !error && season && (
-          <>
+        {!loading && !error && cups.map(({ season, divisions }) => (
+          <section key={season._id} className="league-cup" aria-labelledby={`cup-${season._id}`}>
             <div className="featured-season">
               <div>
                 <span
@@ -179,7 +170,7 @@ export default function LeaguesSection() {
                   {seasonStatusLabels[season.status] ?? season.status}
                 </span>
 
-                <h3>{season.name}</h3>
+                <h3 id={`cup-${season._id}`}>{season.name}</h3>
 
                 {season.description && <p>{season.description}</p>}
               </div>
@@ -195,35 +186,42 @@ export default function LeaguesSection() {
               </div>
             </div>
 
-            {divisions.length > 0 ? (
+            {divisions === null ? (
+              <div className="league-state league-state-error">
+                <p>Could not load divisions for {season.name}.</p>
+              </div>
+            ) : divisions.length > 0 ? (
               <div className="division-grid">
-                {divisions.map((division, index) => (
-                  <Link
-                    key={division._id}
-                    href={`/join-league?divisionId=${division._id}`}
-                    className="division-card-link"
-                    aria-label={`Join the ${division.name} division`}
-                  >
-                    <article
-                      className={`division-card ${
-                        index === 0 ? "featured" : ""
-                      }`}
-                    >
-                      <span>{String(index + 1).padStart(2, "0")}</span>
-
+                {divisions.map((division, index) => {
+                  const card = (
+                    <article className={`division-card ${index === 0 ? "featured" : ""}`}>
                       <TeamOutlined />
-
                       <div>
-                        <h3>{division.name}</h3>
+                        <h4>{division.name}</h4>
                         <p>{getDivisionDescription(division)}</p>
-
                         <small>
-                          {division.minPlayers}–{division.maxPlayers} players per team
+                          {division.minPlayers}{String.fromCharCode(8211)}{division.maxPlayers} players per team
                         </small>
                       </div>
                     </article>
-                  </Link>
-                ))}
+                  );
+
+                  return season.status === "registration_open" && division.registrationEnabled ? (
+                    <Link
+                      key={division._id}
+                      href={{
+                        pathname: "/join-league",
+                        query: { seasonId: season._id, divisionId: division._id },
+                      }}
+                      className="division-card-link"
+                      aria-label={`Join ${division.name} in ${season.name}`}
+                    >
+                      {card}
+                    </Link>
+                  ) : (
+                    <div key={division._id}>{card}</div>
+                  );
+                })}
               </div>
             ) : (
               <div className="league-state">
@@ -234,8 +232,8 @@ export default function LeaguesSection() {
                 </p>
               </div>
             )}
-          </>
-        )}
+          </section>
+        ))}
       </section>
     </>
   );

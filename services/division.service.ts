@@ -2,6 +2,7 @@
 
 import type {
   CreateDivisionPayload,
+  Division,
   DivisionResponse,
   DivisionsResponse,
   UpdateDivisionPayload,
@@ -38,8 +39,10 @@ export async function createDivision(
 export async function getDivisions(
   seasonId: string,
   token: string,
+  page?: number,
 ): Promise<DivisionsResponse> {
-  const response = await fetch(apiUrl(divisionsPath(seasonId)), {
+  const path = divisionsPath(seasonId);
+  const response = await fetch(apiUrl(page === undefined ? path : `${path}?page=${page}&limit=100`), {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -53,6 +56,21 @@ export async function getDivisions(
   }
 
   return data;
+}
+
+export async function getAllDivisions(seasonId: string, token: string) {
+  const divisions: Division[] = [];
+  let page = 1;
+  let totalPages: number;
+
+  do {
+    const response = await getDivisions(seasonId, token, page);
+    divisions.push(...response.divisions);
+    totalPages = response.pagination.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+
+  return divisions;
 }
 
 export async function getDivisionById(

@@ -3,6 +3,7 @@
 import type {
   CreateSeasonPayload,
   GetSeasonsParams,
+  Season,
   SeasonResponse,
   SeasonsResponse,
   UpdateSeasonPayload,
@@ -91,6 +92,25 @@ export async function getSeasonById(
   }
 
   return data;
+}
+
+export async function getOpenSeasons(token: string) {
+  const seasons: Season[] = [];
+  let page = 1;
+  let totalPages: number;
+
+  do {
+    const response = await getSeasons(token, {
+      page,
+      limit: 50,
+      status: "registration_open",
+    });
+    seasons.push(...response.seasons.filter((season) => season.status === "registration_open"));
+    totalPages = response.pagination.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+
+  return seasons;
 }
 
 export async function updateSeason(

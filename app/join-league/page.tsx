@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createTeam } from "@/services/team.service";
 import { Alert, ConfigProvider, theme } from "antd";
 import {
@@ -31,8 +31,8 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import DivisionAgeEligibility from "@/app/components/DivisionAgeEligibility";
-import { getSeasons } from "@/services/season.service";
-import { getDivisions } from "@/services/division.service";
+import { getOpenSeasons, getSeasonById } from "@/services/season.service";
+import { getAllDivisions } from "@/services/division.service";
 import type { Season } from "@/types/season";
 import type { Division } from "@/types/division";
 import { AuthUser } from "@/types/auth";
@@ -74,21 +74,48 @@ function getServerUser() {
 export default function JoinLeaguePage() {
   return (
     <ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}>
-      <JoinLeagueContent />
+      <Suspense fallback={<Spin />}>
+        <JoinLeagueRoute />
+      </Suspense>
     </ConfigProvider>
   );
 }
 
-function JoinLeagueContent() {
+function JoinLeagueRoute() {
+  const params = useSearchParams();
+  const seasonId = params.get("seasonId");
+  const divisionId = params.get("divisionId");
+
+  return (
+    <JoinLeagueContent
+      key={params.toString()}
+      seasonId={seasonId}
+      divisionId={divisionId}
+    />
+  );
+}
+
+function JoinLeagueContent({
+  seasonId,
+  divisionId,
+}: {
+  seasonId: string | null;
+  divisionId: string | null;
+}) {
   const router = useRouter();
   const [form] = Form.useForm<TeamRegistrationValues>();
   const [season, setSeason] = useState<Season | null>(null);
+  const [choices, setChoices] = useState<Season[]>([]);
   const [divisions, setDivisions] = useState<Division[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const query = new URLSearchParams();
+  if (seasonId !== null) query.set("seasonId", seasonId);
+  if (divisionId !== null) query.set("divisionId", divisionId);
+  const redirect = encodeURIComponent(query.size ? `/join-league?${query}` : "/join-league");
 
   useEffect(() => {
     async function loadRegistrationDetails() {
@@ -103,35 +130,36 @@ function JoinLeagueContent() {
           return;
         }
 
-        const seasonsResponse = await getSeasons(token, {
-          page: 1,
-          limit: 50,
-          status: "registration_open",
-        });
+        const candidates = seasonId === null
+          ? await getOpenSeasons(token)
+          : [(await getSeasonById(seasonId, token)).season];
+        const openSeasons = candidates.filter((item) => item.status === "registration_open");
 
-        const openSeasons = seasonsResponse.seasons.filter(
-          (item) => item.status === "registration_open",
-        );
-
-        const activeSeason = openSeasons.sort(
-          (a, b) =>
-            new Date(a.registrationClosesAt).getTime() -
-            new Date(b.registrationClosesAt).getTime(),
-        )[0];
-
-        if (!activeSeason) {
-          setSeason(null);
+        if (divisionId === null && openSeasons.length > 1) {
+          setChoices(openSeasons);
           return;
         }
 
-        setSeason(activeSeason);
-
-        const divisionsResponse = await getDivisions(
-          activeSeason._id,
-          token,
+        const cups = await Promise.all(
+          openSeasons.map(async (item) => ({
+            season: item,
+            divisions: (await getAllDivisions(item._id, token)).filter(
+              (division) => division.registrationEnabled,
+            ),
+          })),
         );
+        const cup = divisionId === null
+          ? cups[0]
+          : cups.find((item) => item.divisions.some((division) => division._id === divisionId));
 
-        setDivisions(divisionsResponse.divisions);
+        if (cup && cup.divisions.length > 0) {
+          setSeason(cup.season);
+          setDivisions(cup.divisions);
+        } else if (cup) {
+          setError(`No divisions in ${cup.season.name} are open for registration.`);
+        } else if (divisionId !== null && openSeasons.length > 0) {
+          setError("The selected division is unavailable for registration.");
+        }
       } catch (error) {
         setError(
           error instanceof Error
@@ -144,7 +172,7 @@ function JoinLeagueContent() {
     }
 
     void loadRegistrationDetails();
-  }, []);
+  }, [seasonId, divisionId]);
 
   const savedUser = useSyncExternalStore(
     subscribeToUser,
@@ -180,7 +208,6 @@ function JoinLeagueContent() {
   );
 
   function handleSignIn() {
-    const redirect = encodeURIComponent("/join-league");
     router.push(`/signin?redirect=${redirect}`);
   }
 
@@ -256,7 +283,7 @@ function JoinLeagueContent() {
                   Sign in to continue
                 </Button>,
 
-                <Link key="signup" href="/signup?redirect=%2Fjoin-league">
+                <Link key="signup" href={`/signup?redirect=${redirect}`}>
                   <Button size="large">
                     Create an account
                   </Button>
@@ -281,12 +308,25 @@ function JoinLeagueContent() {
           <Card className="join-state-card">
             <Result
               icon={<TrophyOutlined />}
-              title="Registration is currently closed"
-              subTitle="There is no season accepting team registrations right now. Please check again when the next league is announced."
+              title={choices.length > 0 ? "Choose a cup" : error ? "Registration unavailable" : "Registration is currently closed"}
+              subTitle={choices.length > 0 ? "Select the cup you want to register for." : error || (
+                seasonId === null
+                  ? "There is no season accepting team registrations right now."
+                  : "This cup is no longer accepting team registrations."
+              )}
               extra={
-                <Link href="/">
+                choices.length > 0 ? choices.map((choice) => (
+                  <Button
+                    key={choice._id}
+                    type="primary"
+                    size="large"
+                    onClick={() => router.push(`/join-league?seasonId=${encodeURIComponent(choice._id)}`)}
+                  >
+                    {choice.name}
+                  </Button>
+                )) : <Link href={seasonId !== null || divisionId !== null ? "/join-league" : "/#leagues"}>
                   <Button type="primary" size="large">
-                    Return to home
+                    {seasonId !== null || divisionId !== null ? "See open cups" : "Return to homepage"}
                   </Button>
                 </Link>
               }
@@ -399,7 +439,7 @@ function JoinLeagueContent() {
 
         <Form<TeamRegistrationValues>
           form={form}
-          initialValues={initialCoachValues}
+          initialValues={{ ...initialCoachValues, divisionId: divisionId ?? undefined }}
           layout="vertical"
           requiredMark="optional"
           onFinish={handleSubmit}

@@ -51,4 +51,7 @@ export interface DivisionResponse {
 export interface DivisionsResponse {
   message?: string;
   divisions: Division[];
+  pagination: {
+    totalPages: number;
+  };
 }
