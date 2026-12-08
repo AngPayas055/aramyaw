@@ -5,8 +5,6 @@ import {
   TrophyOutlined,
 } from "@ant-design/icons";
 
-const phone = "09977709400";
-
 export default function Hero() {
   return (
     <section id="top" className="hero">
