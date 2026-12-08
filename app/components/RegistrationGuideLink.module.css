@@ -1,0 +1,42 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 12px 6px 7px;
+  border: 1px solid #a56310;
+  border-radius: 10px;
+  background: #ffd371;
+  color: #352013;
+  box-shadow: 0 2px 0 #a56310;
+  font-size: 0.875rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: #ffe4a6;
+  color: #352013;
+}
+
+.link:focus-visible {
+  outline: 2px solid #a56310;
+  outline-offset: 3px;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  background: #623710;
+  color: #fff8ef;
+}
+
+.arrow {
+  flex: none;
+}

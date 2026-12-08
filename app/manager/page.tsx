@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Empty, Spin, Tag, Typography } from "antd";
 import { ArrowRightOutlined } from "@ant-design/icons";
 
+import RegistrationGuideLink from "@/app/components/RegistrationGuideLink";
 import { getSeasons } from "@/services/season.service";
 import { getMyTeams, type Team } from "@/services/team.service";
 
@@ -87,14 +88,17 @@ export default function ManagerPage() {
             <p>Register a team or manage your existing rosters.</p>
           </div>
 
-          <Button
-            type="primary"
-            size="large"
-            href="/join-league"
-            icon={<ArrowRightOutlined />}
-          >
-            Join a League
-          </Button>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button
+              type="primary"
+              size="large"
+              href="/join-league"
+              icon={<ArrowRightOutlined />}
+            >
+              Join a League
+            </Button>
+            <RegistrationGuideLink section="team-managers" />
+          </div>
         </section>
         <Card title="My teams">
           {loading ? (
@@ -148,6 +152,12 @@ export default function ManagerPage() {
                         {team.status.toUpperCase()}
                       </Tag>
                     </div>
+
+                    {team.status === "pending" && (
+                      <p className="mt-3 text-sm text-[#684335]">
+                        Players can find your team in Find a Team once an admin approves it.
+                      </p>
+                    )}
 
                     <Button
                       href={`/manager/teams/${team._id}`}

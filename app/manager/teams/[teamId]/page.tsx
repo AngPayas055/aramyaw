@@ -279,7 +279,7 @@ export default function TeamDetailsPage() {
 
               <Text>
                 {team.status === "pending"
-                  ? "Awaiting review by Aramyaw BallClub."
+                  ? "Players can find your team in Find a Team once an admin approves it."
                   : team.status === "approved"
                     ? "Your team registration is approved."
                     : "Your registration was rejected."}

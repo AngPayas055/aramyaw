@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Card, Select, Spin, Tag } from "antd";
 
+import RegistrationGuideLink from "@/app/components/RegistrationGuideLink";
 import { getSeasons } from "@/services/season.service";
 import {
   getJoinableTeams,
@@ -115,7 +116,12 @@ export default function FindTeamPanel({ token }: { token: string }) {
 
   return (
     <Card
-      title="Player profile"
+      title={
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 whitespace-normal">
+          <span>Find a Team</span>
+          <RegistrationGuideLink section="players" />
+        </div>
+      }
       style={{ borderTop: "3px solid #ea580c" }}
     >
       <div className="flex flex-col gap-4">
@@ -137,6 +143,10 @@ export default function FindTeamPanel({ token }: { token: string }) {
             }))}
           />
         </div>
+
+        <p className="text-sm text-[#684335]">
+          If your team is missing, check with your manager to confirm the season and whether an admin has approved the team.
+        </p>
 
         {error && <Alert type="error" title={error} showIcon />}
         {loadingTeams && <Spin />}

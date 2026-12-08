@@ -3,7 +3,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ConfigProvider } from "antd";
-import FindTeamPanel from "./FindTeamPanel";
 import AccountProfileForm from "@/app/components/forms/AccountProfileForm";
 import PlayerTeamsPanel from "./PlayerTeamsPanel";
 
