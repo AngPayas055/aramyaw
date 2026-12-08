@@ -8,6 +8,7 @@ import {
   TrophyOutlined,
   TeamOutlined,
   UserOutlined,
+  IdcardOutlined,
   LogoutOutlined,
 } from "@ant-design/icons";
 
@@ -31,6 +32,11 @@ const items = [
     key: "/admin/players",
     icon: <UserOutlined />,
     label: <Link href="/admin/players">Players</Link>,
+  },
+  {
+    key: "/admin/users",
+    icon: <IdcardOutlined />,
+    label: <Link href="/admin/users">Managers</Link>,
   },
   {
     key: "/admin/payments",
