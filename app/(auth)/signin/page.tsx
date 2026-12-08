@@ -15,7 +15,7 @@ import AuthShell from "@/app/components/auth/AuthShell";
 import styles from "@/app/components/auth/AuthForm.module.css";
 
 import { loginUser } from "@/services/auth.service";
-import { getAuthRedirect } from "@/services/auth-redirect";
+import { getAdminAuthRedirect, getAuthRedirect } from "@/services/auth-redirect";
 
 type SignInValues = {
   email: string;
@@ -52,7 +52,7 @@ export default function SignInPage() {
         data.message || "Signed in successfully.",
       );
       if (data.user.role === "admin") {
-        router.replace("/admin");
+        router.replace(getAdminAuthRedirect(window.location.search));
       } else if (data.user.role === "player") {
         router.replace("/player/dashboard");
       } else {

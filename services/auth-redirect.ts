@@ -12,3 +12,8 @@ export function getAuthRedirect(search: string): string {
 
   return "/manager";
 }
+
+export function getAdminAuthRedirect(search: string): string {
+  const redirect = new URLSearchParams(search).get("redirect");
+  return redirect?.startsWith("/admin/teams?") ? redirect : "/admin";
+}

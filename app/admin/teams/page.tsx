@@ -17,7 +17,7 @@ import {
 import dayjs from "dayjs";
 
 import TeamPaymentStatusTag from "@/app/components/TeamPaymentStatusTag";
-import { getSeasons } from "@/services/season.service";
+import { getSeasonById, getSeasons } from "@/services/season.service";
 import {
   getSeasonTeams,
   reviewTeam,
@@ -61,13 +61,24 @@ export default function AdminTeamsPage() {
         const token = localStorage.getItem("token");
         if (!token) throw new Error("Please sign in again.");
 
+        const query = new URLSearchParams(window.location.search);
+        const linkedSeasonId = query.get("seasonId");
+        const linkedTeamId = query.get("teamId");
         const result = await getSeasons(token, { page: 1, limit: 100 });
+        const seasons = result.seasons;
+        const hasReviewLink = linkedSeasonId && linkedTeamId;
+
+        if (hasReviewLink && !seasons.some((season) => season._id === linkedSeasonId)) {
+          const { season } = await getSeasonById(linkedSeasonId, token);
+          seasons.push(season);
+        }
         if (ignore) return;
 
-        const firstSeasonId = result.seasons[0]?._id;
-        setSeasons(result.seasons);
-        setSeasonId(firstSeasonId);
-        setLoadingTeams(Boolean(firstSeasonId));
+        const initialSeasonId = hasReviewLink ? linkedSeasonId : seasons[0]?._id;
+        setSeasons(seasons);
+        setSeasonId(initialSeasonId);
+        setSelectedTeamId(hasReviewLink ? linkedTeamId : undefined);
+        setLoadingTeams(Boolean(initialSeasonId));
       } catch (cause) {
         if (!ignore) {
           setError(

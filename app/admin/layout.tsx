@@ -54,7 +54,11 @@ export default function AdminLayout({
 
   useEffect(() => {
     if (access === "guest") {
-      router.replace("/signin");
+      const { pathname, search } = window.location;
+      const redirect = pathname === "/admin/teams" && search
+        ? `?redirect=${encodeURIComponent(pathname + search)}`
+        : "";
+      router.replace(`/signin${redirect}`);
     } else if (access === "user") {
       router.replace("/");
     }
