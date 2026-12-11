@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Card, Form, Spin, InputNumber, Button } from "antd";
 import PlayerPaymentForm from "./PlayerPaymentForm";
-import { apiUrl } from "@/services/api";
+import { apiFetch, apiUrl } from "@/services/api";
 import FindTeamPanel from "./FindTeamPanel";
 
 type PlayerTeam = {
@@ -47,7 +47,7 @@ function JerseyNumberForm({
     setFeedback(undefined);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         apiUrl(`/api/auth/player-teams/${encodeURIComponent(teamId)}/jersey-number`),
         {
           method: "PATCH",
@@ -113,7 +113,7 @@ export default function PlayerTeamsPanel({ token }: { token: string }) {
 
     async function loadTeams() {
       try {
-        const response = await fetch(apiUrl("/api/auth/player-teams"), {
+        const response = await apiFetch(apiUrl("/api/auth/player-teams"), {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
           signal: controller.signal,

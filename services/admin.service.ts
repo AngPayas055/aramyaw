@@ -1,4 +1,4 @@
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 import type { AdminTeam } from "./team.service";
 import type { Season } from "@/types/season";
 
@@ -17,7 +17,7 @@ export async function getAdminDashboard(
   token: string,
   signal?: AbortSignal,
 ): Promise<AdminDashboardData> {
-  const response = await fetch(apiUrl("/api/admin/dashboard"), {
+  const response = await apiFetch(apiUrl("/api/admin/dashboard"), {
     headers: {
       Authorization: `Bearer ${token}`,
     },

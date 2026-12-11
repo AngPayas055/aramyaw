@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Alert, Button, DatePicker, Form, Input, Select, Tag, TimePicker } from "antd";
 import type { Dayjs } from "dayjs";
 
-import { apiUrl } from "@/services/api";
+import { apiFetch, apiUrl } from "@/services/api";
 import {
   playerPaymentMethodLabels,
   type PlayerPaymentMethod,
@@ -51,7 +51,7 @@ export default function PlayerPaymentForm({
 
     async function loadPayment() {
       try {
-        const response = await fetch(url, {
+        const response = await apiFetch(url, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
           signal: controller.signal,
@@ -82,7 +82,7 @@ export default function PlayerPaymentForm({
     setSubmitError("");
 
     try {
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

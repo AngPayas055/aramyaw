@@ -1,4 +1,4 @@
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 
 export type PaymentMethod = "gcash" | "maya";
 export type PlayerPaymentMethod = PaymentMethod | "cash";
@@ -53,7 +53,7 @@ async function paymentRequest<T>(
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(apiUrl(path), {
+  const response = await apiFetch(apiUrl(path), {
     method,
     headers: {
       Authorization: `Bearer ${token}`,

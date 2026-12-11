@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, type MouseEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-import { Button, Form, Input, message } from "antd";
+import { Alert, Button, Form, Input, message } from "antd";
 import {
   LockOutlined,
   LoginOutlined,
@@ -21,6 +21,20 @@ type SignInValues = {
   email: string;
   password: string;
 };
+
+function SessionExpiredNotice() {
+  const searchParams = useSearchParams();
+
+  if (searchParams.get("expired") !== "1") return null;
+
+  return (
+    <Alert
+      type="warning"
+      showIcon
+      title="Your session expired. Please sign in again."
+    />
+  );
+}
 
 export default function SignInPage() {
   const router = useRouter();
@@ -78,6 +92,10 @@ export default function SignInPage() {
         title="Welcome back"
         description="Sign in to manage your profile, leagues, and team activity."
       >
+        <Suspense fallback={null}>
+          <SessionExpiredNotice />
+        </Suspense>
+
         <Form<SignInValues>
           className={styles.form}
           layout="vertical"

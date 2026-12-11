@@ -5,7 +5,7 @@ import { Alert, Button, Input, Table } from "antd";
 import PlayerStatusBadges from "@/app/components/PlayerStatusBadges";
 import type { Player } from "@/services/team.service";
 import PlayerStatusEditor from "../teams/PlayerStatusEditor";
-import { apiUrl } from "@/services/api";
+import { apiFetch, apiUrl } from "@/services/api";
 
 type Account = Omit<Player, "birthDate"> & {
   birthDate?: string;
@@ -41,7 +41,7 @@ export default function RegisteredAccounts({ rosterRevision, onSaved }: {
 
       try {
         const params = new URLSearchParams({ page: String(page), search });
-        const response = await fetch(apiUrl(`/api/admin/player-accounts?${params}`), {
+        const response = await apiFetch(apiUrl(`/api/admin/player-accounts?${params}`), {
           headers: authHeaders(),
           signal: controller.signal,
           cache: "no-store",

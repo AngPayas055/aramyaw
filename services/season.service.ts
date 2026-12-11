@@ -8,13 +8,13 @@ import type {
   SeasonsResponse,
   UpdateSeasonPayload,
 } from "@/types/season";
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 
 export async function createSeason(
   payload: CreateSeasonPayload,
   token: string,
 ): Promise<SeasonResponse> {
-  const response = await fetch(apiUrl("/api/seasons"), {
+  const response = await apiFetch(apiUrl("/api/seasons"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -52,7 +52,7 @@ export async function getSeasons(
 
   const queryString = query.toString();
 
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons${queryString ? `?${queryString}` : ""}`),
     {
       headers: {
@@ -75,7 +75,7 @@ export async function getSeasonById(
   seasonId: string,
   token: string,
 ): Promise<SeasonResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}`),
     {
       headers: {
@@ -118,7 +118,7 @@ export async function updateSeason(
   payload: UpdateSeasonPayload,
   token: string,
 ): Promise<SeasonResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}`),
     {
       method: "PATCH",

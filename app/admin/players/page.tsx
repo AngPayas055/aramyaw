@@ -22,7 +22,7 @@ import {
 import type { Season } from "@/types/season";
 import PlayerStatusBadges from "@/app/components/PlayerStatusBadges";
 import PlayerStatusEditor from "../teams/PlayerStatusEditor";
-import { apiUrl } from "@/services/api";
+import { apiFetch, apiUrl } from "@/services/api";
 import RegisteredAccounts from "./RegisteredAccounts";
 
 const { Title, Text } = Typography;
@@ -155,7 +155,7 @@ function SeasonRoster({ accountRevision, onSaved }: {
 
     async function loadPlayers() {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           apiUrl(`/api/seasons/${encodeURIComponent(seasonId!)}/players?${params}`),
           {
             headers: { Authorization: `Bearer ${getToken()}` },

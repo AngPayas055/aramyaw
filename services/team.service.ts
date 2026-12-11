@@ -1,4 +1,4 @@
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 import type { TeamPayments } from "./payment.service";
 
 export interface TeamDetails {
@@ -64,7 +64,7 @@ export async function createTeam(
   payload: CreateTeamPayload,
   token: string,
 ): Promise<{ message: string; team: Team }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}/teams`),
     {
       method: "POST",
@@ -89,7 +89,7 @@ export async function getMyTeams(
   seasonId: string,
   token: string,
 ): Promise<{ teams: Team[] }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}/teams/mine`),
     {
       headers: { Authorization: `Bearer ${token}` },
@@ -112,7 +112,7 @@ export async function updateTeamDetails(
   details: TeamDetails,
   token: string,
 ): Promise<{ message: string; team: TeamDetails }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}/teams/${encodeURIComponent(teamId)}`),
     {
       method: "PATCH",
@@ -136,7 +136,7 @@ export async function getSeasonTeams(
   seasonId: string,
   token: string,
 ): Promise<{ teams: AdminTeam[] }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/seasons/${encodeURIComponent(seasonId)}/teams`),
     {
       headers: { Authorization: `Bearer ${token}` },
@@ -162,7 +162,7 @@ export async function reviewTeam(
   },
   token: string,
 ): Promise<{ message: string; team: AdminTeam }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(
       `/api/seasons/${encodeURIComponent(seasonId)}/teams/${encodeURIComponent(teamId)}/review`,
     ),
@@ -229,7 +229,7 @@ async function playerRequest<T>(
   method = "GET",
   body?: PlayerInput | PlayerStatusInput | { status: JoinRequestDecision },
 ): Promise<T> {
-  const response = await fetch(apiUrl(path), {
+  const response = await apiFetch(apiUrl(path), {
     method,
     headers: {
       Authorization: `Bearer ${token}`,

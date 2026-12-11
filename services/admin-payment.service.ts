@@ -1,4 +1,4 @@
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 import type { Payment, PaymentStatus, PlayerPaymentMethod } from "./payment.service";
 
 export const PAYMENTS_CHANGED = "aramyaw:payments-changed";
@@ -32,7 +32,7 @@ export async function getAdminPayments(
   query.set("page", String(options.page ?? 1));
   query.set("limit", String(options.limit ?? 20));
 
-  const response = await fetch(apiUrl(`/api/admin/payments?${query}`), {
+  const response = await apiFetch(apiUrl(`/api/admin/payments?${query}`), {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
     signal,
@@ -65,7 +65,7 @@ export async function getPendingPlayerPayments(
   status: PaymentStatus = "pending",
 ): Promise<{ payments: PendingPlayerPayment[] }> {
   const query = new URLSearchParams({ status });
-  const response = await fetch(apiUrl(`/api/admin/player-payments?${query}`), {
+  const response = await apiFetch(apiUrl(`/api/admin/player-payments?${query}`), {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
     signal,
@@ -84,7 +84,7 @@ export async function reviewPlayerPayment(
   paymentId: string,
   review: { status: "paid" } | { status: "rejected"; rejectionReason: string },
 ): Promise<void> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(`/api/admin/player-payments/${encodeURIComponent(paymentId)}/review`),
     {
       method: "PATCH",

@@ -1,4 +1,4 @@
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 
 export type AccountProfile = {
   firstName: string;
@@ -18,7 +18,7 @@ export async function requestAccountProfile(
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(apiUrl(`/api/auth/${account}-profile`), {
+  const response = await apiFetch(apiUrl(`/api/auth/${account}-profile`), {
     ...options,
     headers,
     cache: "no-store",

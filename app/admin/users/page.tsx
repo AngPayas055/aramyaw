@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Input, Table, Tag } from "antd";
-import { apiUrl } from "@/services/api";
+import { apiFetch, apiUrl } from "@/services/api";
 
 type TeamStatus = "approved" | "pending" | "rejected";
 
@@ -50,7 +50,7 @@ export default function AdminUsers() {
         if (!token) throw new Error("Please sign in again.");
 
         const params = new URLSearchParams({ page: String(page), search });
-        const response = await fetch(apiUrl(`/api/admin/users?${params}`), {
+        const response = await apiFetch(apiUrl(`/api/admin/users?${params}`), {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
           signal: controller.signal,

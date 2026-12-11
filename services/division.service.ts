@@ -7,7 +7,7 @@ import type {
   DivisionsResponse,
   UpdateDivisionPayload,
 } from "@/types/division";
-import { apiUrl } from "./api";
+import { apiFetch, apiUrl } from "./api";
 
 function divisionsPath(seasonId: string) {
   return `/api/seasons/${encodeURIComponent(seasonId)}/divisions`;
@@ -18,7 +18,7 @@ export async function createDivision(
   payload: CreateDivisionPayload,
   token: string,
 ): Promise<DivisionResponse> {
-  const response = await fetch(apiUrl(divisionsPath(seasonId)), {
+  const response = await apiFetch(apiUrl(divisionsPath(seasonId)), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -42,7 +42,7 @@ export async function getDivisions(
   page?: number,
 ): Promise<DivisionsResponse> {
   const path = divisionsPath(seasonId);
-  const response = await fetch(apiUrl(page === undefined ? path : `${path}?page=${page}&limit=100`), {
+  const response = await apiFetch(apiUrl(page === undefined ? path : `${path}?page=${page}&limit=100`), {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -78,7 +78,7 @@ export async function getDivisionById(
   divisionId: string,
   token: string,
 ): Promise<DivisionResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(
       `${divisionsPath(seasonId)}/${encodeURIComponent(divisionId)}`,
     ),
@@ -105,7 +105,7 @@ export async function updateDivision(
   payload: UpdateDivisionPayload,
   token: string,
 ): Promise<DivisionResponse> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiUrl(
       `${divisionsPath(seasonId)}/${encodeURIComponent(divisionId)}`,
     ),
