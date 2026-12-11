@@ -55,6 +55,7 @@ export default function AccountProfileForm({
     updates.contactNumber = contactNumber.trim();
   }
   const hasChanges = Object.keys(updates).length > 0;
+  const playingStatus = profile?.playingStatus;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -109,15 +110,19 @@ export default function AccountProfileForm({
     >
       {error && <Alert type="error" title={error} showIcon />}
       {!profile && !error && <p role="status">Loading your profile…</p>}
-      {profile?.playingStatus === "banned" && (
-        <Alert className="mb-4" type="error" title="Playing status: Banned" showIcon />
-      )}
-      {profile?.playingStatus === "suspended" && (
+      {(playingStatus === "banned" || playingStatus === "suspended") && (
         <Alert
           className="mb-4"
-          type="warning"
-          title="Playing status: Suspended"
-          description={profile.suspensionUntil && `Suspension end: ${profile.suspensionUntil}`}
+          type={playingStatus === "banned" ? "error" : "warning"}
+          title={playingStatus === "banned" ? "Playing status: Banned" : "Playing status: Suspended"}
+          description={
+            <div className="min-w-0 wrap-anywhere">
+              <p className="whitespace-pre-wrap">Reason: {profile?.statusReason || "No reason provided."}</p>
+              {playingStatus === "suspended" && profile?.suspensionUntil && (
+                <p>Suspension end: {profile.suspensionUntil}</p>
+              )}
+            </div>
+          }
           showIcon
         />
       )}

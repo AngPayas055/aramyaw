@@ -7,6 +7,7 @@ export type AccountProfile = {
   birthDate: string | null;
   identityLocked?: boolean;
   playingStatus?: "allowed" | "suspended" | "banned";
+  statusReason?: string;
   suspensionUntil?: string;
 };
 
