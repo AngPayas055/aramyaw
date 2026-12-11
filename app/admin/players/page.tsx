@@ -24,6 +24,7 @@ import PlayerStatusBadges from "@/app/components/PlayerStatusBadges";
 import PlayerStatusEditor from "../teams/PlayerStatusEditor";
 import { apiFetch, apiUrl } from "@/services/api";
 import RegisteredAccounts from "./RegisteredAccounts";
+import DeletePlayerButton from "./DeletePlayerButton";
 
 const { Title, Text } = Typography;
 
@@ -425,19 +426,31 @@ function SeasonRoster({ accountRevision, onSaved }: {
             {
               title: "Action",
               key: "action",
-              width: 150,
+              width: 210,
               render: (_, player) =>
                 seasonId ? (
-                  <PlayerStatusEditor
-                    key={`${seasonId}:${player.teamId}:${player._id}`}
-                    player={player}
-                    seasonId={seasonId}
-                    teamId={player.teamId}
-                    onSaved={() => {
-                      refreshPlayers();
-                      onSaved();
-                    }}
-                  />
+                  <div className="flex flex-wrap gap-2">
+                    <PlayerStatusEditor
+                      key={`${seasonId}:${player.teamId}:${player._id}`}
+                      player={player}
+                      seasonId={seasonId}
+                      teamId={player.teamId}
+                      onSaved={() => {
+                        refreshPlayers();
+                        onSaved();
+                      }}
+                    />
+                    <DeletePlayerButton
+                      kind="roster"
+                      playerId={player._id}
+                      playerName={`${player.firstName} ${player.lastName}`}
+                      teamName={player.teamName}
+                      onDeleted={() => {
+                        refreshPlayers();
+                        onSaved();
+                      }}
+                    />
+                  </div>
                 ) : null,
             },
           ]}

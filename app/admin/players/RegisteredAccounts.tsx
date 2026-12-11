@@ -6,6 +6,7 @@ import PlayerStatusBadges from "@/app/components/PlayerStatusBadges";
 import type { Player } from "@/services/team.service";
 import PlayerStatusEditor from "../teams/PlayerStatusEditor";
 import { apiFetch, apiUrl } from "@/services/api";
+import DeletePlayerButton from "./DeletePlayerButton";
 
 type Account = Omit<Player, "birthDate"> & {
   birthDate?: string;
@@ -144,16 +145,28 @@ export default function RegisteredAccounts({ rosterRevision, onSaved }: {
           },
           {
             title: "Action",
-            width: 200,
+            width: 230,
             render: (_, account) => (
-              <PlayerStatusEditor
-                account
-                player={account}
-                onSaved={() => {
-                  setRevision((current) => current + 1);
-                  onSaved();
-                }}
-              />
+              <div className="flex flex-wrap gap-2">
+                <PlayerStatusEditor
+                  account
+                  player={account}
+                  onSaved={() => {
+                    setRevision((current) => current + 1);
+                    onSaved();
+                  }}
+                />
+                <DeletePlayerButton
+                  kind="account"
+                  playerId={account._id}
+                  playerName={`${account.firstName} ${account.lastName}`}
+                  onDeleted={() => {
+                    setPage(1);
+                    setRevision((current) => current + 1);
+                    onSaved();
+                  }}
+                />
+              </div>
             ),
           },
         ]}
