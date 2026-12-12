@@ -113,6 +113,27 @@ export default function FindTeamPanel({ token }: { token: string }) {
   }
 
   const error = seasonError || teamError || requestError;
+  const teamsByDivision = new Map<string | null, { name: string; teams: JoinableTeam[] }>();
+
+  for (const team of teams) {
+    const divisionId = team.division?._id ?? null;
+    const group = teamsByDivision.get(divisionId);
+
+    if (group) {
+      group.teams.push(team);
+    } else {
+      teamsByDivision.set(divisionId, {
+        name: team.division?.name ?? "Unassigned teams",
+        teams: [team],
+      });
+    }
+  }
+
+  const divisionGroups = [...teamsByDivision].sort(([id, group], [otherId, otherGroup]) => {
+    if (id === null) return 1;
+    if (otherId === null) return -1;
+    return group.name.localeCompare(otherGroup.name, undefined, { numeric: true });
+  });
 
   return (
     <Card
@@ -155,36 +176,46 @@ export default function FindTeamPanel({ token }: { token: string }) {
           <p>No approved teams in this season yet.</p>
         )}
 
-        {teams.length > 0 && (
-          <ul className="divide-y">
-            {teams.map((team) => (
-              <li
-                key={team._id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3"
-              >
-                <div>
-                  <p className="font-medium">{team.name}</p>
-                  <p className="text-sm">
-                    {[team.division?.name, team.barangay].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
+        {divisionGroups.map(([divisionId, group]) => (
+          <section
+            key={divisionId ?? "unassigned"}
+            aria-labelledby={`find-team-division-${divisionId ?? "unassigned"}`}
+            className="overflow-hidden rounded-lg border border-[#ead9d0]"
+          >
+            <h3
+              id={`find-team-division-${divisionId ?? "unassigned"}`}
+              className="bg-[#fff3eb] px-4 py-2 font-semibold text-[#684335]"
+            >
+              {group.name}
+            </h3>
+            <ul className="divide-y divide-[#ead9d0] px-4">
+              {group.teams.map((team) => (
+                <li
+                  key={team._id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div>
+                    <p className="font-medium">{team.name}</p>
+                    {team.barangay && <p className="text-sm">{team.barangay}</p>}
+                  </div>
 
-                {sentTeamIds.includes(team._id) ? (
-                  <Tag color="gold">Request sent</Tag>
-                ) : (
-                  <Button
-                    type="primary"
-                    loading={sendingId === team._id}
-                    disabled={sendingId !== null}
-                    onClick={() => void requestToJoin(team._id)}
-                  >
-                    Request to join
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+                  {sentTeamIds.includes(team._id) ? (
+                    <Tag color="gold">Request sent</Tag>
+                  ) : (
+                    <Button
+                      type="primary"
+                      loading={sendingId === team._id}
+                      disabled={sendingId !== null}
+                      onClick={() => void requestToJoin(team._id)}
+                    >
+                      Request to join
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </Card>
   );
