@@ -10,7 +10,7 @@ type PlayerTeam = {
   _id: string;
   name: string;
   barangay: string;
-  season: { name: string } | null;
+  season: { _id: string; name: string } | null;
   division: {
     name: string;
     playerRegistrationFeeCentavos?: number | null;
@@ -149,12 +149,31 @@ export default function PlayerTeamsPanel({ token }: { token: string }) {
     return <Spin className="mt-6" />;
   }
 
-  if (teams.length === 0) {
-    return <FindTeamPanel token={token} />;
-  }
+  const joinedSeasonIds = new Set(
+    teams.flatMap((team) => (team.season ? [team.season._id] : [])),
+  );
 
   return (
-    <section aria-label="My teams" className="space-y-4">
+    <div className="flex flex-col gap-4">
+      <FindTeamPanel token={token} joinedSeasonIds={joinedSeasonIds} />
+      {teams.length > 0 && (
+        <MyTeams teams={teams} token={token} setTeams={setTeams} />
+      )}
+    </div>
+  );
+}
+
+function MyTeams({
+  teams,
+  token,
+  setTeams,
+}: {
+  teams: PlayerTeam[];
+  token: string;
+  setTeams: React.Dispatch<React.SetStateAction<PlayerTeam[] | null>>;
+}) {
+  return (
+    <section aria-label="My teams" className="flex flex-col gap-4">
       {teams.map((team) => {
         const currentPlayer = team.players.find((player) => player.isMe);
         const fee = team.division?.playerRegistrationFeeCentavos;

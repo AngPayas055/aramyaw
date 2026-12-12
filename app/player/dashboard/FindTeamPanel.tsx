@@ -12,7 +12,13 @@ import {
 } from "@/services/team.service";
 import type { Season } from "@/types/season";
 
-export default function FindTeamPanel({ token }: { token: string }) {
+export default function FindTeamPanel({
+  token,
+  joinedSeasonIds,
+}: {
+  token: string;
+  joinedSeasonIds: ReadonlySet<string>;
+}) {
   const [seasons, setSeasons] = useState<Season[]>([]);
   const [seasonId, setSeasonId] = useState("");
   const [teams, setTeams] = useState<JoinableTeam[]>([]);
@@ -113,6 +119,7 @@ export default function FindTeamPanel({ token }: { token: string }) {
   }
 
   const error = seasonError || teamError || requestError;
+  const availableSeasons = seasons.filter((season) => !joinedSeasonIds.has(season._id));
   const teamsByDivision = new Map<string | null, { name: string; teams: JoinableTeam[] }>();
 
   for (const team of teams) {
@@ -156,14 +163,18 @@ export default function FindTeamPanel({ token }: { token: string }) {
             placeholder="Select a season"
             value={seasonId || undefined}
             loading={loadingSeasons}
-            disabled={loadingSeasons || sendingId !== null}
+            disabled={loadingSeasons || sendingId !== null || availableSeasons.length === 0}
             onChange={selectSeason}
-            options={seasons.map((season) => ({
+            options={availableSeasons.map((season) => ({
               value: season._id,
               label: season.name,
             }))}
           />
         </div>
+
+        {!loadingSeasons && !seasonError && availableSeasons.length === 0 && (
+          <p>No other seasons are available.</p>
+        )}
 
         <p className="text-sm text-[#684335]">
           If your team is missing, check with your manager to confirm the season and whether an admin has approved the team.
