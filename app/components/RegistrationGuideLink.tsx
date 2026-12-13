@@ -5,11 +5,11 @@ import styles from "./RegistrationGuideLink.module.css";
 export default function RegistrationGuideLink({
   section,
 }: {
-  section: "team-managers" | "players";
+  section?: "team-managers" | "players";
 }) {
   return (
     <Link
-      href={`/registration-guide#${section}`}
+      href={section ? `/registration-guide#${section}` : "/registration-guide"}
       className={styles.link}
     >
       <span className={styles.icon} aria-hidden="true"><BookOutlined /></span>

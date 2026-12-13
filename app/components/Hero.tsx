@@ -4,6 +4,7 @@ import {
   ArrowRightOutlined,
   TrophyOutlined,
 } from "@ant-design/icons";
+import RegistrationGuideLink from "./RegistrationGuideLink";
 
 export default function Hero() {
   return (
@@ -45,6 +46,8 @@ export default function Hero() {
           >
             Join the next league
           </Button>
+
+          <RegistrationGuideLink />
 
           <Button
             className="ghost-button"
