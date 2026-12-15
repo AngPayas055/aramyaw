@@ -1,5 +1,7 @@
 "use client";
 
+import TeamReceipts from "@/app/components/TeamReceipts";
+
 import { useEffect, useState } from "react";
 import { Alert, Card, Form, Spin, InputNumber, Button } from "antd";
 import PlayerPaymentForm from "./PlayerPaymentForm";
@@ -236,6 +238,7 @@ function MyTeams({
               </details>
             )}
 
+            <TeamReceipts teamId={team._id} />
             <div className="mt-4 rounded-xl border border-[#eaded2] p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="font-semibold">Registration payment</h3>

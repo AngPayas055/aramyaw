@@ -178,7 +178,7 @@ export default function PlayerPaymentForm({
         <Alert
           className="mb-4"
           type="info"
-          title="Pay your registration fee to Kuya Jake in person."
+          title="Pay your registration fee to the organizer in person."
           description="After paying, enter the date and time below. Your payment stays pending until an admin confirms receipt."
           showIcon
         />

@@ -1,4 +1,6 @@
 "use client";
+
+import TeamReceipts from "@/app/components/TeamReceipts";
 import TeamPaymentPanel from "@/app/components/TeamPaymentPanel";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -264,6 +266,7 @@ export default function TeamDetailsPage() {
                 current?._id === team._id ? { ...current, ...details } : current,
               )}
             />
+            <TeamReceipts key={"receipts-" + team._id} teamId={team._id} />
             <Card title="Registration status">
               <Tag
                 color={

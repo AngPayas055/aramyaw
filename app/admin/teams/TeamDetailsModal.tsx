@@ -1,5 +1,7 @@
 "use client";
 
+import TeamReceipts from "@/app/components/TeamReceipts";
+
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -205,6 +207,7 @@ export default function TeamDetailsModal({
         ]}
       />
 
+      <TeamReceipts key={team._id} teamId={team._id} admin />
       {team.rejectionReason && (
         <Alert
           className="mt-4"
